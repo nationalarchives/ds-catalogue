@@ -1,0 +1,38 @@
+{% set alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' %}
+
+{% if disabled_letters | length < alphabet | length %}
+  <div class="subject-picker" hidden role="tablist" aria-label="Departments by code">
+    {% for letter in alphabet %}
+      {% if letter not in disabled_letters %}
+        <button id="tab-{{ letter | lower }}" type="button" aria-controls="departments-{{ letter | lower }}" class="subject-picker__button" role="tab">
+          {{ letter }}
+        </button>
+      {% else %}
+        <span class="subject-picker__disabled">{{ letter }}</span>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="department-list__header tna-!--margin-top-m">
+    <span>Department code</span>
+    <span>Department name</span>
+  </div>
+
+  {% for letter in alphabet %}
+    {% if letter not in disabled_letters %}
+      <div class="subject-picker-content tna-!--margin-top-s" id="departments-{{ letter | lower }}" tabindex="0" role="tabpanel" aria-labelledby="tab-{{ letter | lower }}">
+        <h2 class="tna-heading-l">{{ letter }}</h2>
+        <ul class="department-list">
+          {% for department in departments_grouped_by_letter[letter] %}
+            <li class="department-list__item">
+              <span class="tna-chip tna-chip--green department-list__code">{{ department.code }}</span>
+              <a href="{{ department.url }}" class="department-list__link">{{ department.name }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  {% endfor %}
+{% else %}
+  <p>Departments could not be loaded. Please try again later.</p>
+{% endif %}

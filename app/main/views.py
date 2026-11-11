@@ -6,10 +6,8 @@ from django.views.generic import TemplateView
 
 from app.main.cache import (
     fetch_global_notifications,
-    get_explore_the_collection,
+    get_departments_grouped_by_letter,
 )
-
-from .cache import get_subjects_grouped_by_letter
 
 logger = logging.getLogger(__name__)
 
@@ -27,23 +25,26 @@ class CatalogueView(TemplateView):
 
         context = super().get_context_data(**kwargs)
 
-        explore = get_explore_the_collection()
         notifications = fetch_global_notifications()
 
-        # context for the subjects picker
-        subjects_grouped_by_letter = get_subjects_grouped_by_letter()
+        # context for the departments picker
+        departments_grouped_by_letter = get_departments_grouped_by_letter()
+        disabled_letters = [
+            letter
+            for letter, departments in departments_grouped_by_letter.items()
+            if not departments
+        ]
 
         context.update(
             {
-                "latest_articles": explore.get("latest_articles", [])[:3],
-                "top_pages": explore.get("top_pages", [])[:3],
                 "global_alert": (
                     notifications.get("global_alert") if notifications else None
                 ),
                 "mourning_notice": (
                     notifications.get("mourning_notice") if notifications else None
                 ),
-                "subjects_grouped_by_letter": subjects_grouped_by_letter,
+                "disabled_letters": disabled_letters,
+                "departments_grouped_by_letter": departments_grouped_by_letter,
             }
         )
 

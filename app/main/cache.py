@@ -1,13 +1,17 @@
 """Module for cache management in the main app."""
 
 import logging
+import string
 
 from django.core.cache import cache
+from django.utils.html import strip_tags
 
 from app.records.api import wagtail_request_handler
 
-from .api import fetch_all_subjects
+from .api import fetch_all_departments, fetch_all_subjects
 from .constants import (
+    DEPARTMENTS_CACHE_KEY,
+    DEPARTMENTS_CACHE_TIMEOUT,
     GLOBAL_NOTIFICATIONS_CACHE_KEY,
     LANDING_PAGE_CACHE_KEY,
     SUBJECTS_CACHE_KEY,
@@ -56,6 +60,71 @@ def get_subjects_grouped_by_letter() -> dict:
             # incorrectly formatted data is returned
             data = {}
             logger.error(f"Failed to fetch all Subjects: {e}")
+
+    return data
+
+
+def empty_departments_grouped_by_letter() -> dict:
+    """Return an empty dictionary with keys A-Z and empty lists as values."""
+    return {letter: [] for letter in string.ascii_uppercase}
+
+
+def department_name(title: str) -> str:
+    """Return the department name from a department title, removing any HTML
+    and surrounding whitespace.
+
+    Ex: '<span class="title">Records of the Alienation Office</span>'
+    -> "Records of the Alienation Office"
+    """
+    return strip_tags(title).strip()
+
+
+def get_departments_grouped_by_letter() -> dict:
+    """Fetch and cache all TNA departments grouped by the starting letter of
+    their department code.
+
+    Returns a dictionary where each key is an uppercase letter (A-Z) and
+    the value is a list of departments, sorted by code, whose code starts
+    with that letter. Each department is a dictionary with code, name and url.
+    """
+    data = cache.get(DEPARTMENTS_CACHE_KEY)
+
+    if data is None:
+        # initialize the data structure with empty lists for each letter
+        data = empty_departments_grouped_by_letter()
+        try:
+            api_result = fetch_all_departments()
+
+            # group departments by the starting letter of their code
+            for record in api_result:
+                code = record.reference_number
+                letter = code[:1].upper()
+                if letter not in data:
+                    continue
+                data[letter].append(
+                    {
+                        "code": code,
+                        "name": department_name(
+                            record.clean_title or record.clean_summary_title
+                        ),
+                        "url": record.url,
+                    }
+                )
+
+            # sort the departments for each letter by code
+            for letter in data:
+                data[letter].sort(key=lambda department: department["code"])
+
+            cache.set(
+                DEPARTMENTS_CACHE_KEY,
+                data,
+                timeout=DEPARTMENTS_CACHE_TIMEOUT,
+            )
+        except Exception as e:
+            # Fall back to an empty result if the API request fails,
+            # incorrectly formatted data is returned
+            data = empty_departments_grouped_by_letter()
+            logger.error(f"Failed to fetch all Departments: {e}")
 
     return data
 
