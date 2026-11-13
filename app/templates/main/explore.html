@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{%- from 'components/breadcrumbs/macro.html' import tnaBreadcrumbs %}
+{%- from 'macros/global_alert_banners.html' import global_alert_banners -%}
+{%- from 'macros/under_development_banner.html' import under_development_banner -%}
+{%- from 'macros/feedback_banner.html' import feedback -%}
+
+{%- set pageTitle = 'Explore the catalogue' -%}
+
+{% block stylesheets %}
+{{ super() }}
+    <link rel="stylesheet" href="{{ static('landing.css') ~ '?v=' ~ app_config.BUILD_VERSION }}" media="screen,print">
+    <link rel="stylesheet" href="{{ static('explore.css') ~ '?v=' ~ app_config.BUILD_VERSION }}" media="screen,print">
+{% endblock stylesheets %}
+
+{% block beforeContent %}
+<div class="tna-container">
+  <div class="tna-column tna-column--full">
+    {{ tnaBreadcrumbs({
+      'items': [
+        {
+          'text': 'Home',
+          'href': '/'
+        },
+        {
+          'text': 'Catalogue',
+          'href': url('main:catalogue')
+        }
+      ],
+      'structuredData': True,
+      'classes': 'tna-!--margin-vertical-s'
+    }) }}
+  </div>
+</div>
+{% endblock beforeContent %}
+
+{% block content %}
+{{ global_alert_banners(request, global_alert, mourning_notice) }}
+
+<div class="tna-container">
+  <div class="tna-column tna-column--full">
+    <h1 class="tna-heading-xl">{{ pageTitle }}</h1>
+    <p>The National Archives is the official archive of the UK government. Select a government department to see the records within this collection.</p>
+  </div>
+</div>
+
+<div class="tna-section">
+  <div class="tna-container">
+    <div class="tna-column tna-column--full">
+      {% call under_development_banner() %}
+        <p>This is a new way to navigate The National Archives’ records. To explore records from other UK archives you can use our existing tool <a href="https://discovery.nationalarchives.gov.uk/browse">Browse</a>. Read more about the project on <a href="https://www.nationalarchives.gov.uk/blogs/digital/new-online-catalogue-blog/welcome-to-the-new-national-archives-online-catalogue" aria-label="Blog post: Welcome to the new National Archives online catalogue!">our blog</a>.</p>
+      {% endcall %}
+    </div>
+  </div>
+</div>
+
+<div class="tna-container tna-!--padding-bottom-l">
+  <div class="tna-column tna-column--width-2-3 tna-column--width-2-3-medium tna-column--full-small tna-column--full-tiny">
+    {% include "main/department-picker.html" %}
+  </div>
+  <div class="tna-column tna-column--width-1-3 tna-column--width-1-3-medium tna-column--full-small tna-column--full-tiny catalogue-aside">
+    <div class="tna-aside tna-aside--tight tna-background-accent-light catalogue-aside__box">
+      <h2 class="tna-heading-s catalogue-aside__heading">
+        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+        <span>Department codes are unique identifiers for collections of records.</span>
+      </h2>
+      <ul class="catalogue-aside__list">
+        <li>Each code represents a different government department, agency or body which held the records prior to The National Archives.</li>
+        <li>The code is made up of capital letters with no punctuation.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+{{ feedback('l') }}
+{% endblock content %}
+
+{% block bodyEnd %}
+{{ super() }}
+  <script src="{{ static('catalogue-landing.min.js') ~ '?v=' ~ app_config.BUILD_VERSION }}" defer></script>
+{% endblock bodyEnd %}

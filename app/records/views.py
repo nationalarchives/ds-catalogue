@@ -23,7 +23,12 @@ from app.records.labels import FIELD_LABELS
 from app.records.markdown import record_page_to_markdown
 from app.records.mixins import RecordContextMixin
 
-from .constants import BROWSE_PAGE_LIMIT, BROWSE_RESULTS_PER_PAGE, RecordTypes
+from .constants import (
+    BROWSE_PAGE_LIMIT,
+    BROWSE_RESULTS_PER_PAGE,
+    RecordTypes,
+    TnaLevels,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -220,6 +225,13 @@ class BrowseView(RecordContextMixin, TemplateView):
     """View for browsing the records below a record in the TNA catalogue hierarchy."""
 
     template_name = "records/browse.html"
+    focused_template_name = "records/browse_focused.html"
+
+    def get_template_names(self):
+        """Records at series level and below are shown in the focused view."""
+        if (self.get_record().level_code or 0) >= int(TnaLevels.SERIES.level_code):
+            return [self.focused_template_name]
+        return [self.template_name]
 
     def get(self, request, *args, **kwargs):
         """Renders the page not found error page for an invalid page number

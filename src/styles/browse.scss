@@ -2,6 +2,8 @@
 @use "@nationalarchives/frontend/nationalarchives/tools/colour";
 @use "@nationalarchives/frontend/nationalarchives/tools/spacing";
 @use "@nationalarchives/frontend/nationalarchives/tools/typography";
+@use "@nationalarchives/frontend/nationalarchives/variables/typography" as
+  typographyVars;
 
 .browse-hierarchy {
   &__list {
@@ -118,7 +120,8 @@
   }
 
   &__count,
-  &__dates {
+  &__dates,
+  &__reference {
     margin-top: spacing.space(0.25);
   }
 
@@ -154,6 +157,73 @@
     @include typography.font-size(20);
     text-transform: none;
   }
+}
+
+.browse-back-link {
+  @include typography.main-font-weight-bold;
+
+  &:link,
+  &:visited {
+    @include colour.colour-font("link");
+  }
+}
+
+.browse-summary {
+  padding: spacing.space(1);
+
+  @include colour.colour-border("keyline", 1px);
+  @include borders.rounded-border;
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: spacing.space(1);
+  }
+
+  &__title {
+    margin-top: 0;
+
+    @include typography.heading-font;
+    @include typography.heading-generator(
+      30,
+      27,
+      24,
+      24,
+      typographyVars.$heading-l-line-height
+    );
+  }
+
+  &__description,
+  &__details {
+    margin-top: spacing.space(1);
+  }
+
+  &__details {
+    margin-bottom: 0;
+
+    dt,
+    dd {
+      display: inline;
+    }
+
+    dd {
+      margin: 0;
+
+      @include typography.main-font-weight-bold;
+    }
+  }
+
+  &__description-link {
+    margin-top: spacing.space(1);
+
+    display: inline-block;
+  }
+}
+
+.browse-records {
+  margin-top: spacing.space(1.5);
+  padding-left: spacing.space(0.75);
 }
 
 .archive-hierarchy {

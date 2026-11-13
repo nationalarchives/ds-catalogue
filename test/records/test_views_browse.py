@@ -34,19 +34,42 @@ NO_RESULTS_RESPONSE = {
 }
 
 
-def child(id, title, date_covering, level_code):
-    return {
-        "@template": {
-            "details": {
-                "id": id,
-                "cleanTitle": title,
-                "summaryTitle": title,
-                "dateCovering": date_covering,
-                "level": {"code": level_code},
-                "groupArray": [{"value": "tna"}],
+SERIES_RESPONSE = {
+    "data": [
+        {
+            "@template": {
+                "details": {
+                    "id": "C3044",
+                    "referenceNumber": "BT 1",
+                    "cleanTitle": "Board of Trade: General In-letters and Files",
+                    "summaryTitle": "Board of Trade: General In-letters and Files",
+                    "description": {
+                        "raw": "<scopecontent><p>This series contains the great majority of in-letters.</p></scopecontent>",
+                    },
+                    "dateCovering": "1791-1863",
+                    "physicalDescription": "569 boxes and volumes",
+                    "level": {"code": 3, "value": "Series"},
+                    "groupArray": [{"value": "tna"}],
+                    "source": "CAT",
+                }
             }
         }
+    ]
+}
+
+
+def child(id, title, date_covering, level_code, reference_number=None):
+    details = {
+        "id": id,
+        "cleanTitle": title,
+        "summaryTitle": title,
+        "dateCovering": date_covering,
+        "level": {"code": level_code},
+        "groupArray": [{"value": "tna"}],
     }
+    if reference_number:
+        details["referenceNumber"] = reference_number
+    return {"@template": {"details": details}}
 
 
 CHILDREN_RESPONSE = {
@@ -57,6 +80,16 @@ CHILDREN_RESPONSE = {
     ],
     "stats": {"total": 28, "results": 2},
     "buckets": [{"name": "group", "entries": [{"value": "tna", "count": 28}]}],
+}
+
+SERIES_CHILDREN_RESPONSE = {
+    "data": [
+        # sub-series and pieces can both be directly below a series
+        child("C66343", "Charters and Letters Patent", None, 4),
+        child("C3381871", "A", "1791 Sept. - Nov.", 6, "BT 1/1"),
+    ],
+    "stats": {"total": 564, "results": 2},
+    "buckets": [{"name": "group", "entries": [{"value": "tna", "count": 564}]}],
 }
 
 DEPARTMENTS_GROUPED_BY_LETTER = {
@@ -74,7 +107,7 @@ class BrowseViewTests(TestCase):
     """Tests url routing, response codes, context data for the browse view."""
 
     def test_browse_url_resolves(self, *mocks):
-        resolver = resolve("/catalogue/browse/C38/")
+        resolver = resolve("/catalogue/explore/C38/")
 
         self.assertEqual(resolver.view_name, "records:browse")
         self.assertEqual(resolver.kwargs["id"], "C38")
@@ -94,7 +127,7 @@ class BrowseViewTests(TestCase):
             status=HTTPStatus.OK,
         )
 
-        response = self.client.get("/catalogue/browse/C38/")
+        response = self.client.get("/catalogue/explore/C38/")
 
         self.assertEqual(response.status_code, HTTPStatus.OK)
         self.assertEqual(response.resolver_match.view_name, "records:browse")
@@ -126,8 +159,23 @@ class BrowseViewTests(TestCase):
         )
         self.assertContains(
             response,
-            '<h1 class="tna-heading-l tna-!--margin-top-xs">Records of the Board of Trade</h1>',
+            '<h1 class="tna-heading-xl tna-!--margin-top-xs">Records of the Board of Trade</h1>',
         )
+        self.assertContains(
+            response,
+            '<a href="/catalogue/" class="tna-breadcrumbs__link" itemprop="item"><span itemprop="name">Catalogue</span></a>',
+            html=True,
+        )
+        self.assertContains(
+            response,
+            '<a href="/catalogue/explore/" class="tna-breadcrumbs__link" itemprop="item"><span itemprop="name">Explore</span></a>',
+            html=True,
+        )
+        self.assertContains(
+            response,
+            '<a href="/catalogue/explore/" class="browse-hierarchy__link">The National Archives</a>',
+        )
+        self.assertContains(response, "Explore all records from this department")
         self.assertContains(response, "2 departments")
         self.assertContains(response, "402 series")
         self.assertContains(
@@ -140,7 +188,7 @@ class BrowseViewTests(TestCase):
         )
         self.assertContains(
             response,
-            '<a href="/catalogue/browse/C462/" class="browse-hierarchy__link">Central administrative records</a>',
+            '<a href="/catalogue/explore/C462/" class="browse-hierarchy__link">Central administrative records</a>',
         )
         self.assertContains(response, "1697-1992")
         self.assertContains(
@@ -150,6 +198,86 @@ class BrowseViewTests(TestCase):
         self.assertContains(
             response,
             '<span class="browse-hierarchy__level">Series</span>',
+        )
+        self.assertNotContains(response, "browse-summary")
+
+    @responses.activate
+    def test_browse_view_series(self, *mocks):
+        responses.add(
+            responses.GET,
+            f"{settings.ROSETTA_API_URL}/get",
+            json=SERIES_RESPONSE,
+            status=HTTPStatus.OK,
+        )
+        responses.add(
+            responses.GET,
+            f"{settings.ROSETTA_API_URL}/search",
+            json=SERIES_CHILDREN_RESPONSE,
+            status=HTTPStatus.OK,
+        )
+
+        response = self.client.get("/catalogue/explore/C3044/")
+
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertEqual(len(responses.calls), 2)
+        self.assertEqual(
+            [child.id for child in response.context_data.get("children")],
+            ["C66343", "C3381871"],
+        )
+        self.assertEqual(
+            response.context_data.get("pagination")["items"][-1]["number"],
+            "57",
+        )
+
+        # test that the series focused view is rendered
+        self.assertContains(
+            response,
+            '<h1 class="tna-heading-xl">Explore department records</h1>',
+        )
+        self.assertContains(
+            response,
+            '<a href="/catalogue/explore/" class="tna-back-link browse-back-link">',
+        )
+        self.assertContains(
+            response,
+            '<span class="tna-back-link__inner">Back to Explore</span>',
+        )
+        self.assertContains(
+            response,
+            '<h2 class="tna-heading-m browse-summary__title">Board of Trade: General In-letters and Files</h2>',
+        )
+        self.assertContains(
+            response,
+            '<span class="tna-chip tna-chip--green browse-hierarchy__code">BT 1</span>',
+        )
+        self.assertContains(
+            response, "This series contains the great majority of in-letters."
+        )
+        self.assertContains(response, "<dd>1791-1863</dd>")
+        self.assertContains(response, "<dd>569 boxes and volumes</dd>")
+        self.assertContains(
+            response,
+            '<a href="/catalogue/id/C3044/" class="browse-summary__description-link">View full record description</a>',
+        )
+        self.assertContains(response, "All records in this series")
+        self.assertNotContains(response, "browse-hierarchy__current")
+
+        # test that sub-series open the focused view and pieces open the record
+        self.assertContains(
+            response,
+            '<a href="/catalogue/explore/C66343/" class="browse-hierarchy__link">Charters and Letters Patent</a>',
+        )
+        self.assertContains(
+            response,
+            '<p class="browse-hierarchy__reference">Sub-series within BT 1</p>',
+        )
+        self.assertContains(
+            response,
+            '<a href="/catalogue/id/C3381871/" class="browse-hierarchy__link">A</a>',
+        )
+        self.assertContains(
+            response,
+            '<p class="browse-hierarchy__reference">BT 1/1</p>',
         )
 
     @responses.activate
@@ -167,7 +295,7 @@ class BrowseViewTests(TestCase):
             status=HTTPStatus.OK,
         )
 
-        response = self.client.get("/catalogue/browse/C38/")
+        response = self.client.get("/catalogue/explore/C38/")
 
         self.assertEqual(response.status_code, HTTPStatus.OK)
         self.assertEqual(len(responses.calls), 2)
@@ -177,7 +305,7 @@ class BrowseViewTests(TestCase):
     def test_browse_view_invalid_page(self, *mocks):
         for page in ("abc", "0", "-1", "1001"):
             with self.subTest(page=page):
-                response = self.client.get(f"/catalogue/browse/C38/?page={page}")
+                response = self.client.get(f"/catalogue/explore/C38/?page={page}")
                 self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)
 
     @responses.activate
@@ -195,7 +323,7 @@ class BrowseViewTests(TestCase):
             status=HTTPStatus.OK,
         )
 
-        response = self.client.get("/catalogue/browse/C38/?page=4")
+        response = self.client.get("/catalogue/explore/C38/?page=4")
 
         self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)
 
@@ -220,6 +348,6 @@ class BrowseViewTests(TestCase):
             status=HTTPStatus.OK,
         )
 
-        response = self.client.get("/catalogue/browse/A13530600/")
+        response = self.client.get("/catalogue/explore/A13530600/")
 
         self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)

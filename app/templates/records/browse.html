@@ -25,6 +25,10 @@
         {
           'text': 'Catalogue',
           'href': url('main:catalogue')
+        },
+        {
+          'text': 'Explore',
+          'href': url('main:explore')
         }
       ],
       'structuredData': True,
@@ -39,15 +43,19 @@
 
 <div class="tna-container">
   <div class="tna-column tna-column--full">
+    {% block browseHeading %}
     <span class="tna-chip tna-chip--green">{{ record.level }}</span>
-    <h1 class="tna-heading-l tna-!--margin-top-xs">{{ pageTitle }}</h1>
-    <p>Browse all records from this {{ record.level | lower }}</p>
+    <h1 class="tna-heading-xl tna-!--margin-top-xs">{{ pageTitle }}</h1>
+    <p>Explore all records from this {{ record.level | lower }}</p>
+    {% endblock browseHeading %}
   </div>
 </div>
 
 <div class="tna-container tna-!--padding-top-m tna-!--padding-bottom-l">
   <div class="tna-column tna-column--width-2-3 tna-column--width-2-3-medium tna-column--full-small tna-column--full-tiny">
+    {% block browseRecords %}
     {{ browse_hierarchy(record, children, department_count) }}
+    {% endblock browseRecords %}
 
     {% if pagination %}
       {{ tnaPagination(pagination) }}

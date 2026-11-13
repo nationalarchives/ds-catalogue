@@ -2,7 +2,6 @@
 @use "@nationalarchives/frontend/nationalarchives/tools/borders";
 @use "@nationalarchives/frontend/nationalarchives/tools/spacing";
 @use "@nationalarchives/frontend/nationalarchives/tools/media";
-@use "@nationalarchives/frontend/nationalarchives/tools/typography";
 
 .choose-section {
   background-color: #dde5d5;
@@ -86,54 +85,5 @@
     border: none;
 
     cursor: pointer;
-
-    &[aria-selected="true"] {
-      text-decoration: none;
-
-      @include colour.colour-font("font-dark");
-    }
-  }
-
-  &__disabled {
-    font-weight: normal;
-
-    @include colour.colour-font("font-light");
-  }
-}
-
-.department-list {
-  margin: spacing.space(1.5) 0 0;
-  padding: 0;
-
-  list-style: none;
-
-  @include colour.colour-border("keyline", 1px, solid, top);
-
-  &__header {
-    display: flex;
-    justify-content: space-between;
-    gap: spacing.space(1);
-
-    @include colour.colour-font("font-light");
-    @include typography.font-size(16);
-  }
-
-  &__item {
-    padding: spacing.space(0.75) 0;
-
-    display: grid;
-    grid-template-columns: spacing.space(4.5) minmax(0, 1fr);
-    align-items: baseline;
-    gap: spacing.space(0.75);
-
-    @include colour.colour-border("keyline", 1px, solid, bottom);
-  }
-
-  &__code {
-    justify-self: start;
-
-    line-height: 1;
-    @include typography.heading-font;
-    @include typography.font-size(20);
   }
 }

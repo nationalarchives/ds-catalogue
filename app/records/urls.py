@@ -19,7 +19,7 @@ urlpatterns = [
         name="help",
     ),
     path(
-        r"browse/<id>/",
+        r"explore/<id>/",
         views.BrowseView.as_view(),
         name="browse",
     ),

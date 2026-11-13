@@ -18,14 +18,16 @@ class CatalogueViewExceptionsTests(TestCase):
 
     @responses.activate
     @patch("app.main.views.fetch_global_notifications", return_value=None)
-    def test_catalogue_view_departments_api_returns_invalid_json(
+    @patch("app.main.views.get_explore_the_collection", return_value={})
+    def test_catalogue_view_subjects_api_returns_invalid_json(
         self,
+        mock_get_explore_the_collection,
         mock_fetch_global_notifications,
     ):
-        """Test that the catalogue view handles errors in fetching departments gracefully
+        """Test that the catalogue view handles errors in fetching subjects gracefully
         and logs the error.
-        Patch the fetch_global_notifications function to return empty values to isolate
-        the test to the departments fetching logic."""
+        Patch the fetch_global_notifications and get_explore_the_collection functions to
+        return empty values to isolate the test to the subjects fetching logic."""
 
         responses.add(
             responses.GET,
@@ -42,17 +44,69 @@ class CatalogueViewExceptionsTests(TestCase):
 
         # test error logging
         self.assertIn(
-            "ERROR:app.main.cache:Failed to fetch all Departments: Non-JSON response provided",
+            "ERROR:app.main.cache:Failed to fetch all Subjects: Non-JSON response provided",
             lc.output,
         )
         # test that the context contains the expected data
-        expected_disabled_letters = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
-        expected_departments_grouped_by_letter = {
-            letter: [] for letter in expected_disabled_letters
+        expected_disabled_letters = [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F",
+            "G",
+            "H",
+            "I",
+            "J",
+            "K",
+            "L",
+            "M",
+            "N",
+            "O",
+            "P",
+            "Q",
+            "R",
+            "S",
+            "T",
+            "U",
+            "V",
+            "W",
+            "X",
+            "Y",
+            "Z",
+        ]
+        expected_subjects_grouped_by_letter = {
+            "A": [],
+            "B": [],
+            "C": [],
+            "D": [],
+            "E": [],
+            "F": [],
+            "G": [],
+            "H": [],
+            "I": [],
+            "J": [],
+            "K": [],
+            "L": [],
+            "M": [],
+            "N": [],
+            "O": [],
+            "P": [],
+            "Q": [],
+            "R": [],
+            "S": [],
+            "T": [],
+            "U": [],
+            "V": [],
+            "W": [],
+            "X": [],
+            "Y": [],
+            "Z": [],
         }
         self.assertEqual(
-            context_data.get("departments_grouped_by_letter"),
-            expected_departments_grouped_by_letter,
+            context_data.get("subjects_grouped_by_letter"),
+            expected_subjects_grouped_by_letter,
         )
         self.assertEqual(
             context_data.get("disabled_letters"), expected_disabled_letters
@@ -68,13 +122,17 @@ class CatalogueViewExceptionsTests(TestCase):
 
     @responses.activate
     @patch("app.main.views.fetch_global_notifications", return_value=None)
-    def test_catalogue_view_departments_api_returns_no_data(
+    @patch("app.main.views.get_explore_the_collection", return_value={})
+    def test_catalogue_view_subjects_api_returns_invalid_structure(
         self,
+        mock_get_explore_the_collection,
         mock_fetch_global_notifications,
     ):
-        """This test simulates a response from the departments API that has no data
-        and no group bucket entries, which the search API treats as no results found.
-        It must error out and be handled appropriately."""
+        """This test simulates a response from the subjects API that has an invalid structure,
+        specifically missing the expected 'aggregations' key.
+        It is expected that the search API will always return the longSubject aggregation
+        as the first aggregation in the list. If the API response structure changes, it must
+        error out and be handled appropriately."""
 
         responses.add(
             responses.GET,
@@ -82,13 +140,21 @@ class CatalogueViewExceptionsTests(TestCase):
             json={
                 "data": [],
                 "errors": [],
+                # invalid structure: missing "aggregations" key
                 "stats": {
-                    "total": 0,
+                    "total": 28024092,
                     "results": 0,
                     "providers": 1,
                     "latency": 31,
                 },
-                "buckets": [],
+                "buckets": [
+                    {
+                        "name": "group",
+                        "entries": [
+                            {"value": "tna", "count": 28024092},
+                        ],
+                    }
+                ],
             },
             status=HTTPStatus.OK,
         )
@@ -101,17 +167,69 @@ class CatalogueViewExceptionsTests(TestCase):
 
         # test error logging
         self.assertIn(
-            "ERROR:app.main.cache:Failed to fetch all Departments: No results found",
+            "ERROR:app.main.cache:Failed to fetch all Subjects: list index out of range",
             lc.output,
         )
         # test that the context contains the expected data
-        expected_disabled_letters = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
-        expected_departments_grouped_by_letter = {
-            letter: [] for letter in expected_disabled_letters
+        expected_disabled_letters = [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F",
+            "G",
+            "H",
+            "I",
+            "J",
+            "K",
+            "L",
+            "M",
+            "N",
+            "O",
+            "P",
+            "Q",
+            "R",
+            "S",
+            "T",
+            "U",
+            "V",
+            "W",
+            "X",
+            "Y",
+            "Z",
+        ]
+        expected_subjects_grouped_by_letter = {
+            "A": [],
+            "B": [],
+            "C": [],
+            "D": [],
+            "E": [],
+            "F": [],
+            "G": [],
+            "H": [],
+            "I": [],
+            "J": [],
+            "K": [],
+            "L": [],
+            "M": [],
+            "N": [],
+            "O": [],
+            "P": [],
+            "Q": [],
+            "R": [],
+            "S": [],
+            "T": [],
+            "U": [],
+            "V": [],
+            "W": [],
+            "X": [],
+            "Y": [],
+            "Z": [],
         }
         self.assertEqual(
-            context_data.get("departments_grouped_by_letter"),
-            expected_departments_grouped_by_letter,
+            context_data.get("subjects_grouped_by_letter"),
+            expected_subjects_grouped_by_letter,
         )
         self.assertEqual(
             context_data.get("disabled_letters"), expected_disabled_letters

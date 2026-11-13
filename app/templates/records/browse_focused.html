@@ -1,0 +1,53 @@
+{% extends "records/browse.html" %}
+
+{%- from 'components/back-link/macro.html' import tnaBackLink -%}
+{%- from 'records/macros/browse_records.html' import browse_records -%}
+
+{% block browseHeading %}
+<h1 class="tna-heading-xl">Explore department records</h1>
+<p>Records of The National Archives, organised by government department</p>
+{% endblock browseHeading %}
+
+{% block browseRecords %}
+{{ tnaBackLink({
+  'href': url('main:explore'),
+  'text': 'Back to Explore',
+  'classes': 'browse-back-link'
+}) }}
+
+<div class="browse-summary tna-background-tint tna-!--margin-top-s">
+  <div class="browse-summary__header">
+    <h2 class="tna-heading-m browse-summary__title">{{ pageTitle }}</h2>
+    <div class="browse-hierarchy__meta">
+      <span class="browse-hierarchy__level">{{ record.level }}</span>
+      {% if record.reference_number %}
+        <span class="tna-chip tna-chip--green browse-hierarchy__code">{{ record.reference_number }}</span>
+      {% endif %}
+    </div>
+  </div>
+  {% if record.description %}
+    <div class="browse-summary__description">
+      {{ record.description | normalise_record_field | safe }}
+    </div>
+  {% endif %}
+  {% if record.date_covering or record.physical_description %}
+    <dl class="browse-summary__details">
+      {% if record.date_covering %}
+        <div>
+          <dt>Date:</dt>
+          <dd>{{ record.date_covering }}</dd>
+        </div>
+      {% endif %}
+      {% if record.physical_description %}
+        <div>
+          <dt>Records:</dt>
+          <dd>{{ record.physical_description }}</dd>
+        </div>
+      {% endif %}
+    </dl>
+  {% endif %}
+  <a href="{{ record.url }}" class="browse-summary__description-link">View full record description</a>
+</div>
+
+{{ browse_records(record, children) }}
+{% endblock browseRecords %}

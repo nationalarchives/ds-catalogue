@@ -1,0 +1,35 @@
+{% macro browse_records(record, children) %}
+  {% if children %}
+    <section class="browse-records" aria-labelledby="browse-records-heading">
+      <h2 class="tna-heading-s browse-records__heading" id="browse-records-heading">All records in this {{ record.level | lower }}</h2>
+      <ul class="browse-hierarchy__list browse-hierarchy__list--nested browse-records__list">
+        {% for child in children %}
+          {% if child.level in ['Piece', 'Item'] %}
+            {% set href = child.url %}
+          {% else %}
+            {% set href = url('records:browse', kwargs={'id': child.id}) %}
+          {% endif %}
+          <li class="browse-hierarchy__item">
+            <div class="browse-hierarchy__row">
+              <span class="browse-hierarchy__marker" aria-hidden="true">
+                <i class="fa-solid fa-circle-check browse-hierarchy__marker-icon"></i>
+              </span>
+              <div class="browse-hierarchy__body">
+                <a href="{{ href }}" class="browse-hierarchy__link">{{ (child.clean_title or child.clean_summary_title or '[No title]') | striptags }}</a>
+                {% if child.date_covering %}
+                  <p class="browse-hierarchy__dates">{{ child.date_covering }}</p>
+                {% endif %}
+                {% if child.reference_number %}
+                  <p class="browse-hierarchy__reference">{{ child.reference_number }}</p>
+                {% elif record.reference_number %}
+                  <p class="browse-hierarchy__reference">{{ child.level }} within {{ record.reference_number }}</p>
+                {% endif %}
+              </div>
+              <span class="browse-hierarchy__level">{{ child.level }}</span>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endmacro %}
