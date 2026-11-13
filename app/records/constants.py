@@ -93,3 +93,7 @@ class RecordTypes(StrEnum):
 
 
 TNA_ARCHON_CODE = "66"
+
+BROWSE_RESULTS_PER_PAGE = 10
+# Elasticsearch can only return the first 10,000 results
+BROWSE_PAGE_LIMIT = 10_000 // BROWSE_RESULTS_PER_PAGE

@@ -4,6 +4,7 @@ import logging
 import string
 
 from django.core.cache import cache
+from django.urls import reverse
 from django.utils.html import strip_tags
 
 from app.records.api import wagtail_request_handler
@@ -107,7 +108,7 @@ def get_departments_grouped_by_letter() -> dict:
                         "name": department_name(
                             record.clean_title or record.clean_summary_title
                         ),
-                        "url": record.url,
+                        "url": reverse("records:browse", kwargs={"id": record.id}),
                     }
                 )
 

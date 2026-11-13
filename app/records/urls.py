@@ -18,6 +18,11 @@ urlpatterns = [
         views.RecordsHelpView.as_view(),
         name="help",
     ),
+    path(
+        r"browse/<id>/",
+        views.BrowseView.as_view(),
+        name="browse",
+    ),
     # TODO: Implement record_details_by_ref once Rosetta has support
     # path(
     #     r"ref/<path:reference>/",

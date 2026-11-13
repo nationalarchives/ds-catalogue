@@ -95,17 +95,17 @@ class CatalogueViewTests(TestCase):
                 {
                     "code": "A",
                     "name": "Records of the Alienation Office",
-                    "url": "/catalogue/id/C3/",
+                    "url": "/catalogue/browse/C3/",
                 },
                 {
                     "code": "AB",
                     "name": "Records of the Atomic Energy Authority",
-                    "url": "/catalogue/id/C1/",
+                    "url": "/catalogue/browse/C1/",
                 },
                 {
                     "code": "ADM",
                     "name": "Records of Admiralty",
-                    "url": "/catalogue/id/C4/",
+                    "url": "/catalogue/browse/C4/",
                 },
             ],
         )
@@ -115,7 +115,7 @@ class CatalogueViewTests(TestCase):
                 {
                     "code": "CO",
                     "name": "Records of the Colonial Office",
-                    "url": "/catalogue/id/C2/",
+                    "url": "/catalogue/browse/C2/",
                 },
             ],
         )
@@ -130,7 +130,7 @@ class CatalogueViewTests(TestCase):
         )
         self.assertContains(
             response,
-            '<a href="/catalogue/id/C4/" class="department-list__link">Records of Admiralty</a>',
+            '<a href="/catalogue/browse/C4/" class="department-list__link">Records of Admiralty</a>',
         )
         self.assertContains(response, 'id="departments-a"')
         self.assertContains(response, 'id="departments-c"')

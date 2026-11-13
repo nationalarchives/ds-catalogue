@@ -1,0 +1,30 @@
+@use "@nationalarchives/frontend/nationalarchives/tools/colour";
+@use "@nationalarchives/frontend/nationalarchives/tools/media";
+@use "@nationalarchives/frontend/nationalarchives/tools/spacing";
+
+.catalogue-aside {
+  @include media.on-mobile {
+    margin-top: spacing.space(2);
+  }
+
+  &__box {
+    @include colour.colour-border("background-tint", 1px);
+
+    @include media.on-larger-than-mobile {
+      position: sticky;
+      top: spacing.space(1);
+    }
+  }
+
+  &__heading {
+    display: flex;
+    align-items: baseline;
+    gap: spacing.space(0.5);
+  }
+
+  &__list {
+    margin-top: spacing.space(1);
+    margin-bottom: 0;
+    padding-left: spacing.space(1.5);
+  }
+}

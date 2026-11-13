@@ -137,32 +137,3 @@
     @include typography.font-size(20);
   }
 }
-
-.department-codes {
-  @include media.on-mobile {
-    margin-top: spacing.space(2);
-  }
-
-  &__aside {
-    @include colour.colour-border("background-tint", 1px);
-
-    @include media.on-larger-than-mobile {
-      position: sticky;
-      top: spacing.space(1);
-    }
-  }
-
-  &__heading {
-    margin-top: 0;
-
-    display: flex;
-    align-items: baseline;
-    gap: spacing.space(0.5);
-  }
-
-  &__list {
-    margin-top: spacing.space(1);
-    margin-bottom: 0;
-    padding-left: spacing.space(1.5);
-  }
-}

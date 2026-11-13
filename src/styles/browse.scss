@@ -1,0 +1,175 @@
+@use "@nationalarchives/frontend/nationalarchives/tools/borders";
+@use "@nationalarchives/frontend/nationalarchives/tools/colour";
+@use "@nationalarchives/frontend/nationalarchives/tools/spacing";
+@use "@nationalarchives/frontend/nationalarchives/tools/typography";
+
+.browse-hierarchy {
+  &__list {
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+
+    &--nested {
+      margin-top: spacing.space(1);
+      padding-left: spacing.space(1);
+
+      @include colour.colour-border("keyline", 1px, dashed, left);
+    }
+  }
+
+  &__item + &__item {
+    margin-top: spacing.space(1.5);
+  }
+
+  &__row,
+  &__current {
+    display: flex;
+    align-items: flex-start;
+    gap: spacing.space(0.75);
+  }
+
+  &__current {
+    padding: spacing.space(1);
+
+    @include colour.colour-border("keyline", 1px);
+    @include borders.rounded-border;
+  }
+
+  &__marker {
+    width: 25px;
+    height: 25px;
+    margin-top: spacing.space(0.25);
+
+    flex-shrink: 0;
+
+    box-sizing: border-box;
+
+    position: relative;
+
+    border-radius: 50%;
+
+    @include colour.colour-border("font-light", 2px);
+  }
+
+  &__marker-icon {
+    width: 25px;
+
+    position: absolute;
+    top: -2px;
+    left: -2px;
+
+    color: colour.brand-colour("forest");
+    line-height: 1;
+    @include typography.font-size(25);
+
+    opacity: 0;
+
+    transition: opacity 0.4s ease;
+  }
+
+  &__row > &__body {
+    transition: transform 0.4s ease;
+  }
+
+  &__row:has(&__link:hover, &__link:focus-visible) {
+    .browse-hierarchy__marker-icon {
+      opacity: 1;
+    }
+
+    .browse-hierarchy__body {
+      transform: translateX(5px);
+    }
+  }
+
+  @media (prefers-reduced-motion) {
+    &__marker-icon,
+    &__row > &__body {
+      transition: none;
+    }
+  }
+
+  &__current-icon {
+    width: 25px;
+    margin-top: 2px;
+
+    flex-shrink: 0;
+
+    color: colour.brand-colour("forest");
+    @include typography.font-size(25);
+  }
+
+  &__body {
+    min-width: 0;
+
+    flex: 1 1 auto;
+  }
+
+  &__link {
+    display: inline-block;
+  }
+
+  &__title {
+    margin-top: 0;
+  }
+
+  &__title + &__count {
+    margin-top: spacing.space(0.25);
+  }
+
+  &__count,
+  &__dates {
+    margin-top: spacing.space(0.25);
+  }
+
+  &__dates {
+    @include colour.colour-font("font-light");
+  }
+
+  &__description-link {
+    margin-top: spacing.space(0.25);
+
+    display: inline-block;
+  }
+
+  &__meta {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: spacing.space(0.5);
+  }
+
+  &__level {
+    flex-shrink: 0;
+
+    @include colour.colour-font("font-light");
+    @include typography.detail-font;
+    @include typography.font-size(14);
+  }
+
+  &__code {
+    line-height: 1;
+    @include typography.heading-font;
+    @include typography.font-size(20);
+    text-transform: none;
+  }
+}
+
+.archive-hierarchy {
+  margin: spacing.space(1) 0 0;
+  padding: 0;
+
+  list-style: none;
+
+  @include typography.font-size(14);
+
+  ul {
+    margin: spacing.space(0.5) 0 0;
+    padding-left: spacing.space(0.5);
+
+    list-style: none;
+
+    @include colour.colour-border("keyline", 1px, dashed, left);
+  }
+}

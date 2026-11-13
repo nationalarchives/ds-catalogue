@@ -6,6 +6,7 @@
 
 @use "main/global-alert";
 @use "main/feedback";
+@use "main/catalogue-aside";
 
 .etna-rounded-corners {
   @include borders.rounded-border;

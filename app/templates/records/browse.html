@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{%- from 'components/breadcrumbs/macro.html' import tnaBreadcrumbs %}
+{%- from 'components/pagination/macro.html' import tnaPagination %}
+{%- from 'macros/global_alert_banners.html' import global_alert_banners -%}
+{%- from 'macros/feedback_banner.html' import feedback -%}
+{%- from 'records/macros/browse_hierarchy.html' import browse_hierarchy -%}
+
+{%- set pageTitle = (record.clean_title or record.clean_summary_title or '[No title]') | striptags -%}
+
+{% block stylesheets %}
+{{ super() }}
+    <link rel="stylesheet" href="{{ static('browse.css') ~ '?v=' ~ app_config.BUILD_VERSION }}" media="screen,print">
+{% endblock stylesheets %}
+
+{% block beforeContent %}
+<div class="tna-container">
+  <div class="tna-column tna-column--full">
+    {{ tnaBreadcrumbs({
+      'items': [
+        {
+          'text': 'Home',
+          'href': '/'
+        },
+        {
+          'text': 'Catalogue',
+          'href': url('main:catalogue')
+        }
+      ],
+      'structuredData': True,
+      'classes': 'tna-!--margin-vertical-s'
+    }) }}
+  </div>
+</div>
+{% endblock beforeContent %}
+
+{% block content %}
+{{ global_alert_banners(request, global_alert, mourning_notice) }}
+
+<div class="tna-container">
+  <div class="tna-column tna-column--full">
+    <span class="tna-chip tna-chip--green">{{ record.level }}</span>
+    <h1 class="tna-heading-l tna-!--margin-top-xs">{{ pageTitle }}</h1>
+    <p>Browse all records from this {{ record.level | lower }}</p>
+  </div>
+</div>
+
+<div class="tna-container tna-!--padding-top-m tna-!--padding-bottom-l">
+  <div class="tna-column tna-column--width-2-3 tna-column--width-2-3-medium tna-column--full-small tna-column--full-tiny">
+    {{ browse_hierarchy(record, children, department_count) }}
+
+    {% if pagination %}
+      {{ tnaPagination(pagination) }}
+    {% endif %}
+  </div>
+  <div class="tna-column tna-column--width-1-3 tna-column--width-1-3-medium tna-column--full-small tna-column--full-tiny catalogue-aside">
+    <div class="tna-aside tna-aside--tight tna-background-accent-light catalogue-aside__box">
+      <h2 class="tna-heading-s catalogue-aside__heading">
+        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+        <span>Understanding the catalogue</span>
+      </h2>
+      <p>Records held at The National Archives are organised by the government department which created them.</p>
+
+      <h3 class="tna-heading-s catalogue-aside__heading">
+        <i class="fa-solid fa-signs-post" aria-hidden="true"></i>
+        <span>Navigating the records</span>
+      </h3>
+      <p>Select a level to see the records within it. The actively selected level is highlighted in green.</p>
+
+      <h3 class="tna-heading-s catalogue-aside__heading">
+        <i class="fa-solid fa-list" aria-hidden="true"></i>
+        <span>Catalogue hierarchy</span>
+      </h3>
+      <p>There can be up to seven levels in the hierarchy.</p>
+
+      <ul class="archive-hierarchy">
+        <li>
+          <strong>Department:</strong> The government department of origin.
+          <ul>
+            <li>
+              <strong>Division:</strong> Records of a particular section of a department.
+              <ul>
+                <li>
+                  <strong>Series:</strong> Records that were created or used together.
+                  <ul>
+                    <li>
+                      <strong>Sub-series:</strong> Group of related pieces with a common function or subject within a series.
+                      <ul>
+                        <li>
+                          <strong>Sub sub-series:</strong> Group of related pieces with a common function or subject within a sub-series.
+                          <ul>
+                            <li>
+                              <strong>Piece:</strong> Units within a series, such as a file or volume.
+                              <ul>
+                                <li>
+                                  <strong>Item:</strong> Sub-divisions of a piece, for example a letter in a file or a photograph in an album.
+                                </li>
+                              </ul>
+                            </li>
+                          </ul>
+                        </li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+{{ feedback('l') }}
+{% endblock content %}
