@@ -1,7 +1,7 @@
 {% from 'components/breadcrumbs/macro.html' import tnaBreadcrumbs %}
 {% from 'components/secondary-navigation/macro.html' import tnaSecondaryNavigation %}
 
-{% macro top_navigation(record, request, show_secondary_navigation=True) %}
+{% macro top_navigation(record, request, show_secondary_navigation=True, has_child_records=False) %}
 <div class="tna-background-tint">
   <div class="tna-container">
     <div class="tna-column tna-column--full">
@@ -37,29 +37,27 @@
       }) }}
     {% endif %}
       {% set record_details_path = url('records:details', kwargs={'id': record.id}) %}
-      {% set related_records_path = url('records:related', kwargs={'id': record.id}) %}
-      {% set help_path = url('records:help', kwargs={'id': record.id}) %}
-      {% if request.GET.get('search') %}
-        {% set record_details_path = record_details_path + '?search=' + request.GET.get('search') %}
-        {% set related_records_path = related_records_path + '?search=' + request.GET.get('search') %}
-        {% set help_path = help_path + '?search=' + request.GET.get('search') %}
-      {% endif %}
+      {% set child_records_path = url('records:child_records', kwargs={'id': record.id}) %}
+      {% set search_qs = '?search=' + request.GET.get('search') if request.GET.get('search') else '' %}
       {% if show_secondary_navigation %}
+        {% set tabs = [
+          {
+            'name': 'Full record description',
+            'href': record_details_path + search_qs,
+            'current': record_details_path == request.path
+          }
+        ] %}
+        {% if has_child_records %}
+          {% do tabs.append({
+            'name': 'Records in this ' ~ (record.level | lower),
+            'href': child_records_path + search_qs,
+            'current': child_records_path == request.path
+          }) %}
+        {% endif %}
         {{ tnaSecondaryNavigation({
           'title': 'Sections',
           'headingLevel': 2,
-          'items': [
-            {
-              'name': 'About this record',
-              'href': record_details_path,
-              'current': record_details_path == request.get_full_path()
-            },
-            {
-              'name': 'What is this page?',
-              'href': help_path,
-              'current': help_path == request.get_full_path()
-            }
-          ],
+          'items': tabs,
           'noBottomBorder': True,
           'visuallyHideHeading': True
         }) }}

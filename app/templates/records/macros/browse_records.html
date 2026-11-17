@@ -1,4 +1,28 @@
-{% macro browse_records(record, children) %}
+{% macro browse_summary(record) %}
+  {% if record.description %}
+    <div class="browse-summary__description">
+      {{ record.description | normalise_record_field | safe }}
+    </div>
+  {% endif %}
+  {% if record.date_covering or record.physical_description %}
+    <dl class="browse-summary__details">
+      {% if record.date_covering %}
+        <div>
+          <dt>Date:</dt>
+          <dd>{{ record.date_covering }}</dd>
+        </div>
+      {% endif %}
+      {% if record.physical_description %}
+        <div>
+          <dt>Records:</dt>
+          <dd>{{ record.physical_description }}</dd>
+        </div>
+      {% endif %}
+    </dl>
+  {% endif %}
+{% endmacro %}
+
+{% macro browse_records(record, children, url_name='records:browse') %}
   {% if children %}
     <section class="browse-records" aria-labelledby="browse-records-heading">
       <h2 class="tna-heading-s browse-records__heading" id="browse-records-heading">All records in this {{ record.level | lower }}</h2>
@@ -7,7 +31,7 @@
           {% if child.level in ['Piece', 'Item'] %}
             {% set href = child.url %}
           {% else %}
-            {% set href = url('records:browse', kwargs={'id': child.id}) %}
+            {% set href = url(url_name, kwargs={'id': child.id}) %}
           {% endif %}
           <li class="browse-hierarchy__item">
             <div class="browse-hierarchy__row">

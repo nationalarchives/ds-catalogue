@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{%- from 'components/pagination/macro.html' import tnaPagination %}
+{%- from 'macros/global_alert_banners.html' import global_alert_banners -%}
+{%- from 'macros/feedback_banner.html' import feedback -%}
+{%- from 'records/macros/browse_hierarchy.html' import record_hierarchy -%}
+{%- from 'records/macros/browse_records.html' import browse_records, browse_summary -%}
+{%- from 'records/macros/top_navigation.html' import top_navigation -%}
+
+{%- set pageTitle = (record.clean_title or record.clean_summary_title or '[No title]') | striptags -%}
+
+{% block stylesheets %}
+{{ super() }}
+    <link rel="stylesheet" href="{{ static('record-details.css') ~ '?v=' ~ app_config.BUILD_VERSION }}" media="screen,print">
+    <link rel="stylesheet" href="{{ static('browse.css') ~ '?v=' ~ app_config.BUILD_VERSION }}" media="screen,print">
+{% endblock stylesheets %}
+
+{% block beforeContent %}
+{{ top_navigation(record, request, has_child_records=has_child_records) }}
+{% endblock beforeContent %}
+
+{% block content %}
+{{ global_alert_banners(request, global_alert, mourning_notice, 'm') }}
+
+<div class="tna-container tna-!--padding-top-s">
+  <div class="tna-column tna-column--full">
+    <span class="tna-chip tna-chip--green">{{ record.level }}</span>
+    <h1 class="tna-heading-xl tna-!--margin-top-xs">{{ pageTitle }}</h1>
+    <p><a href="{{ record.url }}">View full record description</a></p>
+
+    <div class="browse-summary browse-summary--accent tna-background-accent-light tna-!--margin-top-m">
+      <h2 class="tna-heading-m browse-summary__title">About the records in this {{ record.level | lower }}</h2>
+      {{ browse_summary(record) }}
+    </div>
+  </div>
+</div>
+
+<div class="tna-container tna-!--padding-top-m tna-!--padding-bottom-l">
+  <div class="tna-column tna-column--width-1-3 tna-column--width-1-3-medium tna-column--full-small tna-column--full-tiny">
+    {{ record_hierarchy(record, department_count) }}
+  </div>
+  <div class="tna-column tna-column--width-2-3 tna-column--width-2-3-medium tna-column--full-small tna-column--full-tiny child-records">
+    {{ browse_records(record, children, 'records:child_records') }}
+
+    {% if pagination %}
+      {{ tnaPagination(pagination) }}
+    {% endif %}
+  </div>
+</div>
+
+{{ feedback('l') }}
+{% endblock content %}

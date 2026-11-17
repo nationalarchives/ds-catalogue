@@ -453,6 +453,23 @@ class Record(APIModel):
         return hierarchy_records
 
     @cached_property
+    def ancestors(self) -> tuple[Record, ...]:
+        """Returns tuple of records above the record in the catalogue hierarchy,
+        including those without a reference number such as divisions, from the
+        values of the @hierarchy attr if found, empty tuple otherwise."""
+        ancestor_records = ()
+        for hierarchy_item in self.get("@hierarchy", ()):
+            # page_record_is_tna: carry status to hierarchy record
+            ancestor_record = Record(
+                hierarchy_item | {"page_record_is_tna": self.is_tna}
+            )
+            if self.id == ancestor_record.id:
+                continue
+            ancestor_records += (ancestor_record,)
+
+        return ancestor_records
+
+    @cached_property
     def hierarchy_count(self) -> str:
         """Returns the formatted count usually found in record of the hierarchy
         records i.e. @hierarchy, default text otherwise.
@@ -503,6 +520,15 @@ class Record(APIModel):
 
         for item in self.get("groupArray", []):
             if item.get("value", "") == "tna":
+                return True
+        return False
+
+    @cached_property
+    def is_aggregation(self) -> bool:
+        """Returns True if the record is a grouping of other records, such as a
+        series, False otherwise."""
+        for item in self.get("groupArray", []):
+            if item.get("value", "") == "aggregation":
                 return True
         return False
 

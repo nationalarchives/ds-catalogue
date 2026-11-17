@@ -1,8 +1,6 @@
 """Class-based views for displaying archive records."""
 
 import logging
-import math
-from functools import cached_property
 
 from django.http import Http404, HttpResponse
 from django.http.request import MediaType
@@ -10,30 +8,22 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.vary import vary_on_headers
 from django.views.generic import TemplateView
 
-from app.errors import views as errors_view
-from app.lib.exceptions import NoResultsFound
-from app.lib.pagination import pagination_object
-from app.main.cache import (
-    fetch_global_notifications,
-    get_departments_grouped_by_letter,
-)
-from app.records.browse import fetch_children
+from app.main.cache import fetch_global_notifications
 from app.records.enrichment import RecordEnrichmentHelper
 from app.records.labels import FIELD_LABELS
 from app.records.markdown import record_page_to_markdown
-from app.records.mixins import RecordContextMixin
-
-from .constants import (
-    BROWSE_PAGE_LIMIT,
-    BROWSE_RESULTS_PER_PAGE,
-    RecordTypes,
-    TnaLevels,
+from app.records.mixins import (
+    ChildRecordsMixin,
+    RecordContextMixin,
+    RecordTabsMixin,
 )
+
+from .constants import RecordTypes, TnaLevels
 
 logger = logging.getLogger(__name__)
 
 
-class RecordDetailView(RecordContextMixin, TemplateView):
+class RecordDetailView(RecordTabsMixin, RecordContextMixin, TemplateView):
     """View for rendering an individual archive record's details page."""
 
     template_name = "records/record_detail.html"
@@ -209,19 +199,19 @@ class RecordDetailView(RecordContextMixin, TemplateView):
         context["analytics_data"] = data
 
 
-class RelatedRecordsView(RecordContextMixin, TemplateView):
+class RelatedRecordsView(RecordTabsMixin, RecordContextMixin, TemplateView):
     """View for rendering a record's related records page."""
 
     template_name = "records/related_records.html"
 
 
-class RecordsHelpView(RecordContextMixin, TemplateView):
+class RecordsHelpView(RecordTabsMixin, RecordContextMixin, TemplateView):
     """View for rendering help/guidance for users new to archives."""
 
     template_name = "records/new_to_archives.html"
 
 
-class BrowseView(RecordContextMixin, TemplateView):
+class BrowseView(ChildRecordsMixin, RecordContextMixin, TemplateView):
     """View for browsing the records below a record in the TNA catalogue hierarchy."""
 
     template_name = "records/browse.html"
@@ -233,74 +223,18 @@ class BrowseView(RecordContextMixin, TemplateView):
             return [self.focused_template_name]
         return [self.template_name]
 
-    def get(self, request, *args, **kwargs):
-        """Renders the page not found error page for an invalid page number
-        or a record that is not part of the TNA catalogue."""
-        try:
-            return super().get(request, *args, **kwargs)
-        except Http404:
-            return errors_view.page_not_found_error_view(request=request)
 
-    @cached_property
-    def page(self) -> int:
-        """Returns the requested page number, raises Http404 if invalid."""
-        try:
-            page = int(self.request.GET.get("page", 1))
-        except ValueError:
-            raise Http404 from None
-        if not 1 <= page <= BROWSE_PAGE_LIMIT:
-            raise Http404
-        return page
+class ChildRecordsView(ChildRecordsMixin, RecordContextMixin, TemplateView):
+    """View for rendering the records directly below a record, in a tab of the
+    record's details page."""
+
+    template_name = "records/child_records.html"
 
     def get_context_data(self, **kwargs):
-        """Build context with the record, the records below it and pagination."""
-        _ = self.page  # checks valid page
+        """Build context with the record, the records below it and pagination,
+        raises Http404 if there are no records below it."""
         context = super().get_context_data(**kwargs)
-
-        record = context["record"]
-        if not record.is_tna:
+        if not context["children"]:
             raise Http404
-
-        # Global alerts
-        notifications = fetch_global_notifications()
-        context["global_alert"] = (
-            notifications.get("global_alert") if notifications else None
-        )
-        context["mourning_notice"] = (
-            notifications.get("mourning_notice") if notifications else None
-        )
-
-        children = []
-        pages = 0
-        try:
-            api_result = fetch_children(record, self.page)
-            children = api_result.records
-            pages = min(
-                math.ceil(api_result.stats_total / BROWSE_RESULTS_PER_PAGE),
-                BROWSE_PAGE_LIMIT,
-            )
-        except NoResultsFound:
-            # no records below this record
-            pass
-
-        if self.page > max(pages, 1):
-            raise Http404
-
-        pagination = None
-        if pages > 1:
-            pagination = pagination_object(self.page, pages, self.request.GET)
-
-        departments_grouped_by_letter = get_departments_grouped_by_letter()
-
-        context.update(
-            {
-                "children": children,
-                "pagination": pagination,
-                "department_count": sum(
-                    len(departments)
-                    for departments in departments_grouped_by_letter.values()
-                ),
-            }
-        )
-
+        context["has_child_records"] = True
         return context

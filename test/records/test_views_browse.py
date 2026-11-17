@@ -99,10 +99,10 @@ DEPARTMENTS_GROUPED_BY_LETTER = {
 
 
 @patch(
-    "app.records.views.get_departments_grouped_by_letter",
+    "app.records.mixins.get_departments_grouped_by_letter",
     return_value=DEPARTMENTS_GROUPED_BY_LETTER,
 )
-@patch("app.records.views.fetch_global_notifications", return_value=None)
+@patch("app.records.mixins.fetch_global_notifications", return_value=None)
 class BrowseViewTests(TestCase):
     """Tests url routing, response codes, context data for the browse view."""
 

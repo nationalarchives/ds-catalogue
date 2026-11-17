@@ -19,6 +19,11 @@ urlpatterns = [
         name="help",
     ),
     path(
+        r"id/<id>/records/",
+        views.ChildRecordsView.as_view(),
+        name="child_records",
+    ),
+    path(
         r"explore/<id>/",
         views.BrowseView.as_view(),
         name="browse",

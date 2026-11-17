@@ -12,7 +12,7 @@
 {% endblock stylesheets %}
 
 {% block beforeContent %}
-{{ top_navigation(record, request) }}
+{{ top_navigation(record, request, has_child_records=has_child_records) }}
 {% endblock beforeContent %}
 
 {% block content %}

@@ -73,7 +73,67 @@
           </div>
         </div>
         <ol class="browse-hierarchy__list browse-hierarchy__list--nested">
-          {{ browse_hierarchy_branch(record.hierarchy, record, children) }}
+          {{ browse_hierarchy_branch(record.ancestors, record, children) }}
+        </ol>
+      </li>
+    </ol>
+  </nav>
+{% endmacro %}
+
+{% macro record_hierarchy_branch(ancestors, record) %}
+  {% if ancestors %}
+    {% set ancestor = ancestors[0] %}
+    <li class="browse-hierarchy__item">
+      <div class="browse-hierarchy__row">
+        <span class="browse-hierarchy__marker" aria-hidden="true">
+          <i class="fa-solid fa-circle-check browse-hierarchy__marker-icon"></i>
+        </span>
+        <div class="browse-hierarchy__body">
+          <a href="{{ url('records:child_records', kwargs={'id': ancestor.id}) }}" class="browse-hierarchy__link">{{ (ancestor.clean_title or ancestor.summary_title) | striptags }}</a>
+        </div>
+        <span class="browse-hierarchy__level">{{ ancestor.level }}</span>
+      </div>
+      <ol class="browse-hierarchy__list browse-hierarchy__list--nested">
+        {{ record_hierarchy_branch(ancestors[1:], record) }}
+      </ol>
+    </li>
+  {% else %}
+    <li class="browse-hierarchy__item" aria-current="page">
+      <div class="browse-hierarchy__current browse-hierarchy__current--compact tna-background-tint">
+        <div class="browse-hierarchy__body">
+          <p class="browse-hierarchy__label">This {{ record.level | lower }}:</p>
+          <p class="browse-hierarchy__name">{{ (record.clean_title or record.clean_summary_title or '[No title]') | striptags }}</p>
+          {% if record.date_covering %}
+            <p class="browse-hierarchy__dates">{{ record.date_covering }}</p>
+          {% endif %}
+          {% if record.reference_number %}
+            <p class="browse-hierarchy__reference">{{ record.reference_number }}</p>
+          {% endif %}
+        </div>
+        <span class="browse-hierarchy__level">{{ record.level }}</span>
+      </div>
+    </li>
+  {% endif %}
+{% endmacro %}
+
+{% macro record_hierarchy(record, department_count) %}
+  <nav class="browse-hierarchy" aria-labelledby="record-hierarchy-heading">
+    <h2 class="tna-heading-s" id="record-hierarchy-heading">Catalogue hierarchy</h2>
+    <ol class="browse-hierarchy__list tna-!--margin-top-s">
+      <li class="browse-hierarchy__item">
+        <div class="browse-hierarchy__row">
+          <span class="browse-hierarchy__marker" aria-hidden="true">
+            <i class="fa-solid fa-circle-check browse-hierarchy__marker-icon"></i>
+          </span>
+          <div class="browse-hierarchy__body">
+            <a href="{{ url('main:explore') }}" class="browse-hierarchy__link">The National Archives</a>
+            {% if department_count %}
+              <p class="browse-hierarchy__count">{{ department_count }} departments</p>
+            {% endif %}
+          </div>
+        </div>
+        <ol class="browse-hierarchy__list browse-hierarchy__list--nested">
+          {{ record_hierarchy_branch(record.ancestors, record) }}
         </ol>
       </li>
     </ol>

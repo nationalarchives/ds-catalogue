@@ -1,5 +1,6 @@
 @use "@nationalarchives/frontend/nationalarchives/tools/borders";
 @use "@nationalarchives/frontend/nationalarchives/tools/colour";
+@use "@nationalarchives/frontend/nationalarchives/tools/media";
 @use "@nationalarchives/frontend/nationalarchives/tools/spacing";
 @use "@nationalarchives/frontend/nationalarchives/tools/typography";
 @use "@nationalarchives/frontend/nationalarchives/variables/typography" as
@@ -36,6 +37,10 @@
 
     @include colour.colour-border("keyline", 1px);
     @include borders.rounded-border;
+
+    &--compact {
+      padding: spacing.space(0.5);
+    }
   }
 
   &__marker {
@@ -115,6 +120,19 @@
     margin-top: 0;
   }
 
+  &__label {
+    margin: 0;
+
+    @include typography.detail-font;
+    @include typography.font-size(14);
+  }
+
+  &__name {
+    margin-top: spacing.space(0.25);
+
+    @include typography.main-font-weight-bold;
+  }
+
   &__title + &__count {
     margin-top: spacing.space(0.25);
   }
@@ -174,6 +192,10 @@
   @include colour.colour-border("keyline", 1px);
   @include borders.rounded-border;
 
+  &--accent {
+    border: none;
+  }
+
   &__header {
     display: flex;
     align-items: flex-start;
@@ -224,6 +246,17 @@
 .browse-records {
   margin-top: spacing.space(1.5);
   padding-left: spacing.space(0.75);
+}
+
+.child-records {
+  @include media.on-mobile {
+    margin-top: spacing.space(2);
+  }
+
+  .browse-records {
+    margin-top: 0;
+    padding-left: 0;
+  }
 }
 
 .archive-hierarchy {
