@@ -1,7 +1,7 @@
 from functools import cached_property
 
 from app.lib.fields import DynamicMultipleChoiceField
-from config.utils.query_string import qs_replace_value
+from config.utils.query_string import qs_append_value
 
 from .collection_names import COLLECTION_NAMES
 from .constants import (
@@ -18,6 +18,9 @@ from .constants import (
 from .parliamentary_archives import (
     is_parent_or_child_selected,
     is_parliamentary_archive_parent,
+    keep_child_from_selected_values,
+    merge_choices,
+    remove_parent_from_selected_values,
     remove_parliamentary_archives_parent_from_api_data,
 )
 
@@ -27,14 +30,14 @@ class NestedCollectionDynamicMultipleChoiceField(DynamicMultipleChoiceField):
     parent collection - the top-level parliamentary archive collection.
                         Y is the value representing the parent collection.
     child collections - sub-level parliamentary archive collections.
-                        value begins with the parent collection value.]
+                        value begins with the parent collection value.
                         E.g.: YHL, YHC.
     The field handles the display and selection of both parent and child collections in the UI.
     """
 
     def __init__(self, choices: list[tuple[str, str]], **kwargs):
         super().__init__(choices, **kwargs)
-        # additional arributes for long filter and nested choices link handling.
+        # additional attributes for long filter and nested choices link handling.
         self.collection_filter_list_applied = False
         self.parliamentary_archive_collection_filter_list_applied = False
         self.request = None
@@ -46,24 +49,19 @@ class NestedCollectionDynamicMultipleChoiceField(DynamicMultipleChoiceField):
         archive collection.
         """
 
-        # add the parent collection parameter to the query string.
-        parent_collection_param = f"{FieldsConstant.COLLECTION}={PARLIAMENTARY_ARCHIVE_COLLECTION_PARENT_VALUE}"
+        # add the parent collection parameter collection=Y to the query string
+        qs_value = qs_append_value(
+            existing_qs=self.request.GET,
+            filter=FieldsConstant.COLLECTION,
+            by=PARLIAMENTARY_ARCHIVE_COLLECTION_PARENT_VALUE,
+            return_object=True,
+        )
 
-        # check if parent collection parameter is already present in the query string.
-        if parent_collection_param in self.request.GET.urlencode():
-            parent_collection_param = ""
-        else:
-            parent_collection_param = "&" + parent_collection_param
-
-        # adds filter_list=<Aggregation long_aggs value> to existing query string.
-        more_filter_choices_url = (
-            "?"
-            + qs_replace_value(
-                existing_qs=self.request.GET,
-                filter=FieldsConstant.FILTER_LIST,
-                by=LONG_AGGS_PARLIAMENTARY_ARCHIVE,
-            )
-            + parent_collection_param
+        # adds filter_list=longCollectionY to existing query string
+        more_filter_choices_url = "?" + qs_append_value(
+            existing_qs=qs_value,
+            filter=FieldsConstant.FILTER_LIST,
+            by=LONG_AGGS_PARLIAMENTARY_ARCHIVE,
         )
 
         more_filter_choices_text = f"See more {COLLECTION_NAMES[PARLIAMENTARY_ARCHIVE_COLLECTION_PARENT_VALUE]} collections"
@@ -87,15 +85,16 @@ class NestedCollectionDynamicMultipleChoiceField(DynamicMultipleChoiceField):
         self,
         selected_values: list[str],
         choice_vals_with_hits: set[str],
-    ) -> list[tuple[str, str, None]]:
+    ) -> list[tuple[str, str] | tuple[str, str, None]]:
+        """Returns a list of missing choices with the format (Value, Label) or (Value, Label, None)."""
 
         if self.collection_filter_list_applied:
-            selected_values = self.remove_parent_from_selected_values(selected_values)
+            selected_values = remove_parent_from_selected_values(selected_values)
             return super().get_missing_choices(selected_values, choice_vals_with_hits)
         elif self.parliamentary_archive_collection_filter_list_applied:
-            # return empty as missing choices shown at searh results page
-            return []
+            selected_values = keep_child_from_selected_values(selected_values)
 
+        # override the default behavior to align with nested choice structure (Value, Label, None)
         missing_choices = []
         for missing_value in [
             v for v in selected_values if v not in choice_vals_with_hits
@@ -186,7 +185,12 @@ class NestedCollectionDynamicMultipleChoiceField(DynamicMultipleChoiceField):
         missing_choices = self.get_missing_choices(
             selected_values, choice_vals_with_hits
         )
-        choices.extend(missing_choices)
+
+        if missing_choices:
+            # merge missing choices according to the choice structure,
+            # ensuring Y-prefixed choices are nested under "Y" and
+            # others are appended at the end.
+            choices = merge_choices(choices, missing_choices)
 
         # Replace the field's attribute value.
         self.choices = choices

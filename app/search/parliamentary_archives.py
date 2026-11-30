@@ -85,8 +85,9 @@ def filter_api_entries(
 ) -> list[dict[str, str | int]]:
     """Filter out API entries for parliamentary archives where the parent has doc_count 0.
     This ensures that the parent entry with doc_count 0 is not included in the choices.
-    Note: Call this at start of processing API entries to minimise conditional logic later
-    in the processing pipeline. Also ensures consistency in the data format returned.
+    Note: This handles a CIIM-specific edge case. Call this at start of processing API
+    entries to minimise conditional logic later in the processing pipeline. Also ensures
+    consistency in the data format returned.
     """
 
     if isinstance(api_entries, dict) and api_entries == {"value": "Y", "doc_count": 0}:
@@ -100,7 +101,10 @@ def filter_api_entries(
     return [
         entry
         for entry in api_entries
-        if not (entry.get("value") == "Y" and entry.get("doc_count") == 0)
+        if not (
+            entry.get("value") == PARLIAMENTARY_ARCHIVE_COLLECTION_PARENT_VALUE
+            and entry.get("doc_count") == 0
+        )
     ]
 
 
@@ -134,14 +138,14 @@ def build_choice_api_data_for_collection_filter(
         # set request for nested choice more options link handling
         form.fields[field_name].request = request
         nested_choice_api_data = (
-            prepare_api_parent_child_entries_for_parliamentay_archives(choice_api_data)
+            prepare_api_parent_child_entries_for_parliamentary_archives(choice_api_data)
         )
         choice_api_data = nested_choice_api_data
 
     return choice_api_data
 
 
-def prepare_api_parent_child_entries_for_parliamentay_archives(
+def prepare_api_parent_child_entries_for_parliamentary_archives(
     api_entries: list[dict[str, str | int]],
 ) -> list[dict[str, str | int | list[dict]]]:
     """Returns transformed entries with parent positioned correctly and children nested appropriately.
@@ -191,7 +195,8 @@ def prepare_api_parent_child_entries_for_parliamentay_archives(
     if parent is None:
         # The API is expected to return parliamentary child collections
         # (e.g. YHC, YHL) together with their parent collection (Y).
-        # Log unexpected child-only responses rather than synthesising the parent.
+        # Log unexpected child-only responses rather than synthesising the parent
+        # or raising an error that would that would prevent the page from loading.
         if children:
             logger.warning(
                 "Received parliamentary child collections without parent collection Y",
@@ -410,7 +415,7 @@ def remove_parliamentary_archives_parent_from_api_data(
 ) -> list[dict[str, str | int]]:
     """Removes items from the API data that are parliamentary archive parent.
     E.g.
-    "Y" is aparliamentary archive parent.
+    "Y" is a parliamentary archive parent.
     [{"value": "Y","doc_count": 10},] -> []
     """
 
@@ -482,3 +487,63 @@ def prepare_collection_choices(
     choices = choices + tuple((value, value) for value in missing_api_data_in_names)
 
     return choices
+
+
+def remove_parent_from_selected_values(selected_values: list[str]) -> list[str]:
+    """Removes the parent collection from the selected values e.g. Y is removed from the selected values."""
+    return [
+        value for value in selected_values if not is_parliamentary_archive_parent(value)
+    ]
+
+
+def keep_child_from_selected_values(selected_values: list[str]) -> list[str]:
+    """Keeps only the Y-child selections, e.g. YHC, YHL."""
+    return [value for value in selected_values if is_parliamentary_archive_child(value)]
+
+
+def merge_choices(
+    existing_choices: list[tuple[str, str, list | None]],
+    missing_choices: list[tuple[str, str, list | None]],
+) -> list[tuple[str, str, list | None]]:
+    """Returns a new list of choices with missing choices merged in.
+    Missing Y-prefixed choices are nested under the top-level "Y" choice.
+    Other missing choices are appended to the end of the existing choices list.
+    """
+
+    existing_choices = existing_choices.copy()
+    missing_choices = missing_choices.copy()
+
+    # Find the index of the top-level "Y" choice.
+    y_index = next(
+        (
+            i
+            for i, choice in enumerate(existing_choices)
+            if choice[0] == PARLIAMENTARY_ARCHIVE_COLLECTION_PARENT_VALUE
+        ),
+        None,
+    )
+
+    if y_index is not None:
+        # Copy the existing children of "Y", or initialise an empty list.
+        y_choice = existing_choices[y_index]
+        y_children = (y_choice[2] or []).copy()
+
+        # Move all "Y"-prefixed entries (excluding "Y") into its children.
+        remaining = []
+
+        for choice in missing_choices:
+            if is_parliamentary_archive_child(choice[0]):
+                y_children.append(choice)
+            else:
+                remaining.append(choice)
+
+        # Update the "Y" choice with its expanded children.
+        existing_choices[y_index] = (*y_choice[:2], y_children)
+
+        # Retain only entries that do not belong under "Y".
+        missing_choices = remaining
+
+    # Append all remaining entries to the end of existing choices.
+    existing_choices.extend(missing_choices)
+
+    return existing_choices
