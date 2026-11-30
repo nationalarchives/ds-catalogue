@@ -46,17 +46,8 @@ class ExploreViewExceptionsTests(TestCase):
             lc.output,
         )
         # test that the context contains the expected data
-        expected_disabled_letters = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
-        expected_departments_grouped_by_letter = {
-            letter: [] for letter in expected_disabled_letters
-        }
-        self.assertEqual(
-            context_data.get("departments_grouped_by_letter"),
-            expected_departments_grouped_by_letter,
-        )
-        self.assertEqual(
-            context_data.get("disabled_letters"), expected_disabled_letters
-        )
+        self.assertEqual(context_data.get("departments_grouped_by_letter"), {})
+        self.assertNotContains(response, "subject-picker__button")
 
         # test other error logging for the explore view
         with self.assertLogs("app.lib.api", level="ERROR") as lc:
@@ -105,14 +96,5 @@ class ExploreViewExceptionsTests(TestCase):
             lc.output,
         )
         # test that the context contains the expected data
-        expected_disabled_letters = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
-        expected_departments_grouped_by_letter = {
-            letter: [] for letter in expected_disabled_letters
-        }
-        self.assertEqual(
-            context_data.get("departments_grouped_by_letter"),
-            expected_departments_grouped_by_letter,
-        )
-        self.assertEqual(
-            context_data.get("disabled_letters"), expected_disabled_letters
-        )
+        self.assertEqual(context_data.get("departments_grouped_by_letter"), {})
+        self.assertNotContains(response, "subject-picker__button")

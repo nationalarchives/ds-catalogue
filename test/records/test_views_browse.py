@@ -49,7 +49,7 @@ SERIES_RESPONSE = {
                     "dateCovering": "1791-1863",
                     "physicalDescription": "569 boxes and volumes",
                     "level": {"code": 3, "value": "Series"},
-                    "groupArray": [{"value": "tna"}],
+                    "groupArray": [{"value": "aggregation"}, {"value": "tna"}],
                     "source": "CAT",
                 }
             }
@@ -82,25 +82,10 @@ CHILDREN_RESPONSE = {
     "buckets": [{"name": "group", "entries": [{"value": "tna", "count": 28}]}],
 }
 
-SERIES_CHILDREN_RESPONSE = {
-    "data": [
-        # sub-series and pieces can both be directly below a series
-        child("C66343", "Charters and Letters Patent", None, 4),
-        child("C3381871", "A", "1791 Sept. - Nov.", 6, "BT 1/1"),
-    ],
-    "stats": {"total": 564, "results": 2},
-    "buckets": [{"name": "group", "entries": [{"value": "tna", "count": 564}]}],
-}
-
-DEPARTMENTS_GROUPED_BY_LETTER = {
-    "A": [{"code": "A", "name": "Records of the Alienation Office", "url": ""}],
-    "B": [{"code": "BT", "name": "Records of the Board of Trade", "url": ""}],
-}
-
 
 @patch(
-    "app.records.mixins.get_departments_grouped_by_letter",
-    return_value=DEPARTMENTS_GROUPED_BY_LETTER,
+    "app.records.mixins.get_department_count",
+    return_value=2,
 )
 @patch("app.records.mixins.fetch_global_notifications", return_value=None)
 class BrowseViewTests(TestCase):
@@ -168,7 +153,7 @@ class BrowseViewTests(TestCase):
         )
         self.assertContains(
             response,
-            '<a href="/catalogue/explore/" class="tna-breadcrumbs__link" itemprop="item"><span itemprop="name">Explore</span></a>',
+            '<a href="/catalogue/explore/" class="tna-breadcrumbs__link" itemprop="item"><span itemprop="name">Explore the catalogue</span></a>',
             html=True,
         )
         self.assertContains(
@@ -190,6 +175,10 @@ class BrowseViewTests(TestCase):
             response,
             '<a href="/catalogue/explore/C462/" class="browse-hierarchy__link">Central administrative records</a>',
         )
+        self.assertContains(
+            response,
+            '<a href="/catalogue/id/C3044/records/" class="browse-hierarchy__link">Board of Trade: General In-letters and Files</a>',
+        )
         self.assertContains(response, "1697-1992")
         self.assertContains(
             response,
@@ -202,7 +191,7 @@ class BrowseViewTests(TestCase):
         self.assertNotContains(response, "browse-summary")
 
     @responses.activate
-    def test_browse_view_series(self, *mocks):
+    def test_browse_view_series_not_found(self, *mocks):
         responses.add(
             responses.GET,
             f"{settings.ROSETTA_API_URL}/get",
@@ -212,73 +201,15 @@ class BrowseViewTests(TestCase):
         responses.add(
             responses.GET,
             f"{settings.ROSETTA_API_URL}/search",
-            json=SERIES_CHILDREN_RESPONSE,
+            json=CHILDREN_RESPONSE,
             status=HTTPStatus.OK,
         )
 
         response = self.client.get("/catalogue/explore/C3044/")
 
-        self.assertEqual(response.status_code, HTTPStatus.OK)
-        self.assertEqual(len(responses.calls), 2)
-        self.assertEqual(
-            [child.id for child in response.context_data.get("children")],
-            ["C66343", "C3381871"],
-        )
-        self.assertEqual(
-            response.context_data.get("pagination")["items"][-1]["number"],
-            "57",
-        )
-
-        # test that the series focused view is rendered
-        self.assertContains(
-            response,
-            '<h1 class="tna-heading-xl">Explore department records</h1>',
-        )
-        self.assertContains(
-            response,
-            '<a href="/catalogue/explore/" class="tna-back-link browse-back-link">',
-        )
-        self.assertContains(
-            response,
-            '<span class="tna-back-link__inner">Back to Explore</span>',
-        )
-        self.assertContains(
-            response,
-            '<h2 class="tna-heading-m browse-summary__title">Board of Trade: General In-letters and Files</h2>',
-        )
-        self.assertContains(
-            response,
-            '<span class="tna-chip tna-chip--green browse-hierarchy__code">BT 1</span>',
-        )
-        self.assertContains(
-            response, "This series contains the great majority of in-letters."
-        )
-        self.assertContains(response, "<dd>1791-1863</dd>")
-        self.assertContains(response, "<dd>569 boxes and volumes</dd>")
-        self.assertContains(
-            response,
-            '<a href="/catalogue/id/C3044/" class="browse-summary__description-link">View full record description</a>',
-        )
-        self.assertContains(response, "All records in this series")
-        self.assertNotContains(response, "browse-hierarchy__current")
-
-        # test that sub-series open the focused view and pieces open the record
-        self.assertContains(
-            response,
-            '<a href="/catalogue/explore/C66343/" class="browse-hierarchy__link">Charters and Letters Patent</a>',
-        )
-        self.assertContains(
-            response,
-            '<p class="browse-hierarchy__reference">Sub-series within BT 1</p>',
-        )
-        self.assertContains(
-            response,
-            '<a href="/catalogue/id/C3381871/" class="browse-hierarchy__link">A</a>',
-        )
-        self.assertContains(
-            response,
-            '<p class="browse-hierarchy__reference">BT 1/1</p>',
-        )
+        self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)
+        # test that the records below are not fetched
+        self.assertEqual(len(responses.calls), 1)
 
     @responses.activate
     def test_browse_view_no_records_below(self, *mocks):

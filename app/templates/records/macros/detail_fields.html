@@ -2,7 +2,7 @@
 {% from 'components/tags/macro.html' import tnaTags %}
 
 {% macro detail_fields(record, field_labels, request) %}
-  <div class="tna-container tna-!--margin-top-m">
+  <div class="tna-container tna-container--nested tna-!--margin-top-m">
     <div class="tna-column tna-column--flex-1 tna-column--full-small tna-column--full-tiny tna-column--align-centre tna-!--margin-top-s">
       <h2 class="tna-heading-l" id="record-details">
         Full description and record details
@@ -28,7 +28,7 @@
       }) }}
     </div>
   </div>
-  <div class="tna-container">
+  <div class="tna-container tna-container--nested">
     <div class="tna-column tna-column--full tna-!--margin-top-s">
       {% set fields = [
         'reference_number',

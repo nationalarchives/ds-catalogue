@@ -8,7 +8,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.vary import vary_on_headers
 from django.views.generic import TemplateView
 
-from app.main.cache import fetch_global_notifications
+from app.main.cache import fetch_global_notifications, get_department_count
 from app.records.enrichment import RecordEnrichmentHelper
 from app.records.labels import FIELD_LABELS
 from app.records.markdown import record_page_to_markdown
@@ -131,6 +131,9 @@ class RecordDetailView(RecordTabsMixin, RecordContextMixin, TemplateView):
         if enrichment["delivery_options"]:
             context.update(enrichment["delivery_options"])
 
+        if record.is_tna:
+            context["department_count"] = get_department_count()
+
         # Add field labels and analytics
         context["field_labels"] = FIELD_LABELS
         self._add_analytics_data(context)
@@ -215,13 +218,14 @@ class BrowseView(ChildRecordsMixin, RecordContextMixin, TemplateView):
     """View for browsing the records below a record in the TNA catalogue hierarchy."""
 
     template_name = "records/browse.html"
-    focused_template_name = "records/browse_focused.html"
 
-    def get_template_names(self):
-        """Records at series level and below are shown in the focused view."""
-        if (self.get_record().level_code or 0) >= int(TnaLevels.SERIES.level_code):
-            return [self.focused_template_name]
-        return [self.template_name]
+    def check_record(self, record):
+        """Raises Http404 if the records below the record cannot be shown, or
+        for records at series level and below, which are shown in a tab of the
+        record's details page instead."""
+        super().check_record(record)
+        if (record.level_code or 0) >= int(TnaLevels.SERIES.level_code):
+            raise Http404
 
 
 class ChildRecordsView(ChildRecordsMixin, RecordContextMixin, TemplateView):

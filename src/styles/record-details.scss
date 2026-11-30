@@ -287,3 +287,39 @@
     color: black;
   }
 }
+
+.record-header {
+  padding-bottom: spacing.space(1);
+
+  @include colour.colour-border("keyline", 1px, solid, bottom);
+}
+
+.record-main {
+  @include media.on-larger-than-mobile {
+    @include colour.colour-border("keyline", 1px, solid, left);
+  }
+
+  @include media.on-mobile {
+    margin-bottom: spacing.space(2);
+
+    order: -1;
+  }
+}
+
+.record-about {
+  margin-top: spacing.space(1);
+
+  display: flex;
+  align-items: center;
+  gap: spacing.space(1);
+
+  &__reference {
+    min-width: spacing.space(5);
+
+    flex-shrink: 0;
+  }
+
+  &__body {
+    min-width: 0;
+  }
+}

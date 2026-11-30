@@ -7,10 +7,7 @@ from django.http import Http404
 from app.errors import views as errors_view
 from app.lib.exceptions import NoResultsFound
 from app.lib.pagination import pagination_object
-from app.main.cache import (
-    fetch_global_notifications,
-    get_departments_grouped_by_letter,
-)
+from app.main.cache import fetch_global_notifications, get_department_count
 from app.records.api import record_details_by_id
 from app.records.browse import fetch_children, has_children
 from app.records.models import Record
@@ -69,14 +66,18 @@ class ChildRecordsMixin:
             raise Http404
         return page
 
+    def check_record(self, record: Record):
+        """Raises Http404 if the records below the record cannot be shown."""
+        if not record.is_tna:
+            raise Http404
+
     def get_context_data(self, **kwargs):
         """Build context with the record, the records below it and pagination."""
         _ = self.page  # checks valid page
         context = super().get_context_data(**kwargs)
 
         record = context["record"]
-        if not record.is_tna:
-            raise Http404
+        self.check_record(record)
 
         # Global alerts
         notifications = fetch_global_notifications()
@@ -107,16 +108,11 @@ class ChildRecordsMixin:
         if pages > 1:
             pagination = pagination_object(self.page, pages, self.request.GET)
 
-        departments_grouped_by_letter = get_departments_grouped_by_letter()
-
         context.update(
             {
                 "children": children,
                 "pagination": pagination,
-                "department_count": sum(
-                    len(departments)
-                    for departments in departments_grouped_by_letter.values()
-                ),
+                "department_count": get_department_count(),
             }
         )
 

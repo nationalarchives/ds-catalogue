@@ -1,9 +1,9 @@
 {% set alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' %}
 
-{% if disabled_letters | length < alphabet | length %}
-  <div class="subject-picker" hidden role="tablist" aria-label="Departments by code">
+{% if departments_grouped_by_letter|length > 0 %}
+  <div class="subject-picker subject-picker--departments" hidden role="tablist" aria-label="Departments by code">
     {% for letter in alphabet %}
-      {% if letter not in disabled_letters %}
+      {% if letter in departments_grouped_by_letter %}
         <button id="tab-{{ letter | lower }}" type="button" aria-controls="departments-{{ letter | lower }}" class="subject-picker__button" role="tab">
           {{ letter }}
         </button>
@@ -19,7 +19,7 @@
   </div>
 
   {% for letter in alphabet %}
-    {% if letter not in disabled_letters %}
+    {% if letter in departments_grouped_by_letter %}
       <div class="subject-picker-content tna-!--margin-top-s" id="departments-{{ letter | lower }}" tabindex="0" role="tabpanel" aria-labelledby="tab-{{ letter | lower }}">
         <h2 class="tna-heading-l">{{ letter }}</h2>
         <ul class="department-list">

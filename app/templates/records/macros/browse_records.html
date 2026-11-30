@@ -1,3 +1,5 @@
+{% from 'records/macros/browse_hierarchy.html' import hierarchy_row %}
+
 {% macro browse_summary(record) %}
   {% if record.description %}
     <div class="browse-summary__description">
@@ -22,35 +24,23 @@
   {% endif %}
 {% endmacro %}
 
-{% macro browse_records(record, children, url_name='records:browse') %}
+{% macro browse_records(record, children) %}
   {% if children %}
-    <section class="browse-records" aria-labelledby="browse-records-heading">
-      <h2 class="tna-heading-s browse-records__heading" id="browse-records-heading">All records in this {{ record.level | lower }}</h2>
-      <ul class="browse-hierarchy__list browse-hierarchy__list--nested browse-records__list">
+    <section aria-labelledby="browse-records-heading">
+      <h2 class="tna-heading-s" id="browse-records-heading">All records in this {{ record.level | lower }}</h2>
+      <ul class="browse-hierarchy__list browse-hierarchy__list--nested">
         {% for child in children %}
-          {% if child.level in ['Piece', 'Item'] %}
-            {% set href = child.url %}
-          {% else %}
-            {% set href = url(url_name, kwargs={'id': child.id}) %}
-          {% endif %}
           <li class="browse-hierarchy__item">
-            <div class="browse-hierarchy__row">
-              <span class="browse-hierarchy__marker" aria-hidden="true">
-                <i class="fa-solid fa-circle-check browse-hierarchy__marker-icon"></i>
-              </span>
-              <div class="browse-hierarchy__body">
-                <a href="{{ href }}" class="browse-hierarchy__link">{{ (child.clean_title or child.clean_summary_title or '[No title]') | striptags }}</a>
-                {% if child.date_covering %}
-                  <p class="browse-hierarchy__dates">{{ child.date_covering }}</p>
-                {% endif %}
-                {% if child.reference_number %}
-                  <p class="browse-hierarchy__reference">{{ child.reference_number }}</p>
-                {% elif record.reference_number %}
-                  <p class="browse-hierarchy__reference">{{ child.level }} within {{ record.reference_number }}</p>
-                {% endif %}
-              </div>
-              <span class="browse-hierarchy__level">{{ child.level }}</span>
-            </div>
+            {% call hierarchy_row(child.browse_url, (child.clean_title or child.clean_summary_title or '[No title]') | striptags, child.level) %}
+              {% if child.date_covering %}
+                <p class="browse-hierarchy__dates">{{ child.date_covering }}</p>
+              {% endif %}
+              {% if child.reference_number %}
+                <p class="browse-hierarchy__reference">{{ child.reference_number }}</p>
+              {% elif record.reference_number %}
+                <p class="browse-hierarchy__reference">{{ child.level }} within {{ record.reference_number }}</p>
+              {% endif %}
+            {% endcall %}
           </li>
         {% endfor %}
       </ul>

@@ -1226,3 +1226,37 @@ class CleanTitleOrCleanSummaryTitleTests(SimpleTestCase):
             self.record.clean_title_or_summary_title,
             "This   is   the   clean   title",
         )
+
+
+class BrowseUrlTests(SimpleTestCase):
+    """Tests the urls for navigating to the records below a record."""
+
+    def record(self, level_code):
+        return Record({"id": "C1", "level": {"code": level_code}})
+
+    def test_browse_url(self):
+        for level_code, expected in (
+            (1, "/catalogue/id/C1/records/"),
+            (2, "/catalogue/id/C1/records/"),
+            (3, "/catalogue/id/C1/records/"),
+            (5, "/catalogue/id/C1/records/"),
+            (6, "/catalogue/id/C1/"),
+            (7, "/catalogue/id/C1/"),
+        ):
+            with self.subTest(level_code=level_code):
+                self.assertEqual(self.record(level_code).browse_url, expected)
+
+    def test_explore_url(self):
+        for level_code, expected in (
+            (1, "/catalogue/explore/C1/"),
+            (2, "/catalogue/explore/C1/"),
+            (3, "/catalogue/id/C1/records/"),
+            (6, "/catalogue/id/C1/"),
+        ):
+            with self.subTest(level_code=level_code):
+                self.assertEqual(self.record(level_code).explore_url, expected)
+
+    def test_urls_without_id(self):
+        record = Record({"level": {"code": 1}})
+        self.assertEqual(record.browse_url, "")
+        self.assertEqual(record.explore_url, "")

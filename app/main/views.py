@@ -33,11 +33,6 @@ class CatalogueView(TemplateView):
 
         # context for the subjects picker
         subjects_grouped_by_letter = get_subjects_grouped_by_letter()
-        disabled_letters = [
-            letter
-            for letter, subjects in subjects_grouped_by_letter.items()
-            if not subjects
-        ]
 
         context.update(
             {
@@ -49,7 +44,6 @@ class CatalogueView(TemplateView):
                 "mourning_notice": (
                     notifications.get("mourning_notice") if notifications else None
                 ),
-                "disabled_letters": disabled_letters,
                 "subjects_grouped_by_letter": subjects_grouped_by_letter,
             }
         )
@@ -68,11 +62,6 @@ class ExploreView(TemplateView):
 
         # context for the departments picker
         departments_grouped_by_letter = get_departments_grouped_by_letter()
-        disabled_letters = [
-            letter
-            for letter, departments in departments_grouped_by_letter.items()
-            if not departments
-        ]
 
         context.update(
             {
@@ -82,7 +71,6 @@ class ExploreView(TemplateView):
                 "mourning_notice": (
                     notifications.get("mourning_notice") if notifications else None
                 ),
-                "disabled_letters": disabled_letters,
                 "departments_grouped_by_letter": departments_grouped_by_letter,
             }
         )

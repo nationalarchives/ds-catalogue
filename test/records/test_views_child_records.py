@@ -84,15 +84,10 @@ CHILDREN_RESPONSE = {
     "buckets": [{"name": "group", "entries": [{"value": "tna", "count": 564}]}],
 }
 
-DEPARTMENTS_GROUPED_BY_LETTER = {
-    "A": [{"code": "A", "name": "Records of the Alienation Office", "url": ""}],
-    "B": [{"code": "BT", "name": "Records of the Board of Trade", "url": ""}],
-}
-
 
 @patch(
-    "app.records.mixins.get_departments_grouped_by_letter",
-    return_value=DEPARTMENTS_GROUPED_BY_LETTER,
+    "app.records.mixins.get_department_count",
+    return_value=2,
 )
 @patch("app.records.mixins.fetch_global_notifications", return_value=None)
 class ChildRecordsViewTests(TestCase):

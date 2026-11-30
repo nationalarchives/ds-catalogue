@@ -1,7 +1,7 @@
 {% macro whats_this_about_piece_or_item(record) %}
-  <div class="tna-column tna-column--width-1-2 tna-column--full-small tna-column--full-tiny tna-!--margin-top-m">
-    <div class="tna-aside tna-aside--tight tna-background-accent-light full-height-aside">
-      <h2 class="tna-heading-m">What’s it about?</h2>
+  <div class="tna-column tna-column--full">
+    <div class="tna-aside tna-aside--tight tna-background-accent-light">
+      <h2 class="tna-heading-s">What’s it about?</h2>
       <p>This record is
         {%- if record.level == 'File' %}
           a <strong>{{ record.level | lower }}</strong>

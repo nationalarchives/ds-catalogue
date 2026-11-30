@@ -2,14 +2,14 @@
 @use "@nationalarchives/frontend/nationalarchives/tools/spacing";
 @use "@nationalarchives/frontend/nationalarchives/tools/typography";
 
-.subject-picker {
-  &__button[aria-selected="true"] {
+.subject-picker--departments {
+  .subject-picker__button[aria-selected="true"] {
     text-decoration: none;
 
     @include colour.colour-font("font-dark");
   }
 
-  &__disabled {
+  .subject-picker__disabled {
     font-weight: normal;
 
     @include colour.colour-font("font-light");

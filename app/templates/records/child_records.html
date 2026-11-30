@@ -28,7 +28,7 @@
     <h1 class="tna-heading-xl tna-!--margin-top-xs">{{ pageTitle }}</h1>
     <p><a href="{{ record.url }}">View full record description</a></p>
 
-    <div class="browse-summary browse-summary--accent tna-background-accent-light tna-!--margin-top-m">
+    <div class="browse-summary tna-background-accent-light tna-!--margin-top-m">
       <h2 class="tna-heading-m browse-summary__title">About the records in this {{ record.level | lower }}</h2>
       {{ browse_summary(record) }}
     </div>
@@ -40,7 +40,7 @@
     {{ record_hierarchy(record, department_count) }}
   </div>
   <div class="tna-column tna-column--width-2-3 tna-column--width-2-3-medium tna-column--full-small tna-column--full-tiny child-records">
-    {{ browse_records(record, children, 'records:child_records') }}
+    {{ browse_records(record, children) }}
 
     {% if pagination %}
       {{ tnaPagination(pagination) }}

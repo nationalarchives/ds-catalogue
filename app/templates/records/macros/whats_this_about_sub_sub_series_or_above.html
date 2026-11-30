@@ -1,22 +1,16 @@
-{% macro whats_this_about_sub_sub_series_or_above(record) %}
+{% macro whats_this_about_sub_sub_series_or_above(record, has_child_records=False) %}
   {% set PREFERRED_DESCRIPTION_LENGTH = 250 %}
-  <div class="tna-container tna-!--margin-top-m">
-    <div class="tna-column tna-column--full">
-      <div class="tna-!--padding-vertical-m tna-background-accent-light etna-rounded-corners">
-        <div class="tna-container">
-          <div class="tna-column tna-column--full">
-            <h2 class="tna-heading-l">What's it about?</h2>
-          </div>
-          <div class="tna-column tna-column--align-centre tna-!--margin-top-xs">
-            <div class="square tna-background-contrast">
-              <p class="tna-heading-m">{{ record.reference_number }}</p>
-            </div>
-          </div>
-          <div
-            class="tna-column tna-column--flex-1 tna-column--full-small tna-column--full-tiny tna-column--align-centre tna-!--margin-top-xs">
-            <p>{{ record.no_html_description | truncate(PREFERRED_DESCRIPTION_LENGTH) }}</p>
-          </div>
-        </div>
+  <div class="tna-aside tna-aside--tight tna-background-accent-light">
+    <h2 class="tna-heading-l">What's it about?</h2>
+    <div class="record-about">
+      <div class="square tna-background-contrast record-about__reference">
+        <p class="tna-heading-m">{{ record.reference_number }}</p>
+      </div>
+      <div class="record-about__body">
+        <p>{{ record.no_html_description | truncate(PREFERRED_DESCRIPTION_LENGTH) }}</p>
+        {% if has_child_records %}
+          <p><a href="{{ url('records:child_records', kwargs={'id': record.id}) }}">View all records in this {{ record.level | lower }}</a></p>
+        {% endif %}
       </div>
     </div>
   </div>

@@ -58,7 +58,7 @@ class TestRecordViewForSuppressedErrorsLogged(TestCase):
                                 "title": "Test Title",
                                 "source": "CAT",
                                 "heldByCount": 100,
-                                "groupArray": [{"value": "tna"}],
+                                "groupArray": [{"value": "nonTna"}],
                                 "@hierarchy": [
                                     {
                                         "@admin": {"id": "C236"},

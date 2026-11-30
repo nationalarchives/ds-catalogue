@@ -44,8 +44,8 @@
   }
 
   &__marker {
-    width: 25px;
-    height: 25px;
+    width: spacing.space(1.5);
+    height: spacing.space(1.5);
     margin-top: spacing.space(0.25);
 
     flex-shrink: 0;
@@ -60,19 +60,19 @@
   }
 
   &__marker-icon {
-    width: 25px;
-
     position: absolute;
-    top: -2px;
-    left: -2px;
+    top: 50%;
+    left: 50%;
 
     color: colour.brand-colour("forest");
     line-height: 1;
-    @include typography.font-size(25);
 
     opacity: 0;
 
+    transform: translate(-50%, -50%);
+
     transition: opacity 0.4s ease;
+    @include typography.font-size(24);
   }
 
   &__row > &__body {
@@ -85,7 +85,7 @@
     }
 
     .browse-hierarchy__body {
-      transform: translateX(5px);
+      transform: translateX(spacing.space(0.25));
     }
   }
 
@@ -97,13 +97,13 @@
   }
 
   &__current-icon {
-    width: 25px;
-    margin-top: 2px;
+    width: spacing.space(1.5);
+    margin-top: spacing.space(0.125);
 
     flex-shrink: 0;
 
     color: colour.brand-colour("forest");
-    @include typography.font-size(25);
+    @include typography.font-size(24);
   }
 
   &__body {
@@ -131,6 +131,24 @@
     margin-top: spacing.space(0.25);
 
     @include typography.main-font-weight-bold;
+  }
+
+  &__adjacent {
+    margin-top: spacing.space(1);
+
+    text-align: right;
+  }
+
+  &__adjacent-name,
+  &__adjacent-ref {
+    margin-top: spacing.space(0.25);
+
+    @include colour.colour-font("font-light");
+    @include typography.font-size(14);
+  }
+
+  &__adjacent-ref {
+    @include typography.detail-font;
   }
 
   &__title + &__count {
@@ -177,31 +195,8 @@
   }
 }
 
-.browse-back-link {
-  @include typography.main-font-weight-bold;
-
-  &:link,
-  &:visited {
-    @include colour.colour-font("link");
-  }
-}
-
 .browse-summary {
   padding: spacing.space(1);
-
-  @include colour.colour-border("keyline", 1px);
-  @include borders.rounded-border;
-
-  &--accent {
-    border: none;
-  }
-
-  &__header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: spacing.space(1);
-  }
 
   &__title {
     margin-top: 0;
@@ -235,27 +230,11 @@
       @include typography.main-font-weight-bold;
     }
   }
-
-  &__description-link {
-    margin-top: spacing.space(1);
-
-    display: inline-block;
-  }
-}
-
-.browse-records {
-  margin-top: spacing.space(1.5);
-  padding-left: spacing.space(0.75);
 }
 
 .child-records {
   @include media.on-mobile {
     margin-top: spacing.space(2);
-  }
-
-  .browse-records {
-    margin-top: 0;
-    padding-left: 0;
   }
 }
 

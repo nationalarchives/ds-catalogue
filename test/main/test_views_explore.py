@@ -85,7 +85,6 @@ class ExploreViewTests(TestCase):
         )
 
         # test that the context contains the expected data
-        expected_disabled_letters = list("BDEFGHIJKLMNOPQRSTUVWXYZ")
         departments_grouped_by_letter = context_data.get(
             "departments_grouped_by_letter"
         )
@@ -119,9 +118,7 @@ class ExploreViewTests(TestCase):
                 },
             ],
         )
-        self.assertEqual(
-            context_data.get("disabled_letters"), expected_disabled_letters
-        )
+        self.assertEqual(list(departments_grouped_by_letter), ["A", "C"])
 
         # test that the department list and picker are rendered
         self.assertContains(
@@ -135,6 +132,9 @@ class ExploreViewTests(TestCase):
         self.assertContains(response, 'id="departments-a"')
         self.assertContains(response, 'id="departments-c"')
         self.assertNotContains(response, 'id="departments-b"')
+        self.assertContains(response, 'id="tab-a"')
+        self.assertNotContains(response, 'id="tab-b"')
+        self.assertContains(response, '<span class="subject-picker__disabled">B</span>')
 
     @responses.activate
     @patch("app.main.views.fetch_global_notifications", return_value=None)
@@ -152,10 +152,8 @@ class ExploreViewTests(TestCase):
         response = self.client.get("/catalogue/explore/")
 
         self.assertEqual(response.status_code, HTTPStatus.OK)
-        self.assertEqual(
-            len(response.context_data.get("disabled_letters")),
-            26,
-        )
+        self.assertEqual(response.context_data.get("departments_grouped_by_letter"), {})
+        self.assertNotContains(response, "subject-picker__button")
         self.assertContains(
             response,
             "Departments could not be loaded. Please try again later.",

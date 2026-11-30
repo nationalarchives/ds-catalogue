@@ -548,6 +548,31 @@ class Record(APIModel):
         return ""
 
     @cached_property
+    def browse_url(self) -> str:
+        """Returns the url for the records below the record, shown in a tab of
+        its details page, or the details page url for pieces and items,
+        empty str otherwise."""
+        if not self.id:
+            return ""
+        if str(self.level_code) in (
+            TnaLevels.PIECE.level_code,
+            TnaLevels.ITEM.level_code,
+        ):
+            return self.url
+        return reverse("records:child_records", kwargs={"id": self.id})
+
+    @cached_property
+    def explore_url(self) -> str:
+        """Returns the url for exploring the records below departments and
+        divisions, browse_url otherwise."""
+        if self.id and str(self.level_code) in (
+            TnaLevels.DEPARTMENT.level_code,
+            TnaLevels.DIVISION.level_code,
+        ):
+            return reverse("records:browse", kwargs={"id": self.id})
+        return self.browse_url
+
+    @cached_property
     def breadcrumb_items(self) -> list:
         """Returns breadcrumb items depending on position in hierarchy
         Update tna_breadcrumb_levels or oa_breadcrumb_levels to change the levels displayed
