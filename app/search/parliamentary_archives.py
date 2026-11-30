@@ -455,3 +455,51 @@ def remove_parent_from_selected_values(selected_values: list[str]) -> list[str]:
 def keep_child_from_selected_values(selected_values: list[str]) -> list[str]:
     """Keeps only the Y-child selections, e.g. YHC, YHL."""
     return [value for value in selected_values if is_parliamentary_archive_child(value)]
+
+
+def merge_choices(
+    existing_choices: list[tuple[str, str, list | None]],
+    missing_choices: list[tuple[str, str, list | None]],
+) -> list[tuple[str, str, list | None]]:
+    """Returns a new list of choices with missing choices merged in.
+    Missing Y-prefixed choices are nested under the top-level "Y" choice.
+    Other missing choices are appended to the end of the existing choices list.
+    """
+
+    existing_choices = existing_choices.copy()
+    missing_choices = missing_choices.copy()
+
+    # Find the index of the top-level "Y" choice.
+    y_index = next(
+        (
+            i
+            for i, choice in enumerate(existing_choices)
+            if choice[0] == PARLIAMENTARY_ARCHIVE_COLLECTION_PARENT_VALUE
+        ),
+        None,
+    )
+
+    if y_index is not None:
+        # Copy the existing children of "Y", or initialise an empty list.
+        y_choice = existing_choices[y_index]
+        y_children = (y_choice[2] or []).copy()
+
+        # Move all "Y"-prefixed entries (excluding "Y") into its children.
+        remaining = []
+
+        for choice in missing_choices:
+            if is_parliamentary_archive_child(choice[0]):
+                y_children.append(choice)
+            else:
+                remaining.append(choice)
+
+        # Update the "Y" choice with its expanded children.
+        existing_choices[y_index] = (*y_choice[:2], y_children)
+
+        # Retain only entries that do not belong under "Y".
+        missing_choices = remaining
+
+    # Append all remaining entries to the end of existing choices.
+    existing_choices.extend(missing_choices)
+
+    return existing_choices

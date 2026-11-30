@@ -18,6 +18,7 @@ from .constants import (
 from .parliamentary_archives import (
     is_parent_or_child_selected,
     keep_child_from_selected_values,
+    merge_choices,
     remove_parent_from_selected_values,
     remove_parliamentary_archives_parent_from_api_data,
 )
@@ -172,7 +173,12 @@ class NestedCollectionDynamicMultipleChoiceField(DynamicMultipleChoiceField):
         missing_choices = self.get_missing_choices(
             selected_values, choice_vals_with_hits
         )
-        choices.extend(missing_choices)
+
+        if missing_choices:
+            # merge missing choices according to the choice structure,
+            # ensuring Y-prefixed choices are nested under "Y" and
+            # others are appended at the end.
+            choices = merge_choices(choices, missing_choices)
 
         # Replace the field's attribute value.
         self.choices = choices
