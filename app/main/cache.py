@@ -6,7 +6,6 @@ from django.core.cache import cache
 
 from app.records.api import wagtail_request_handler
 from app.search.collection_names import COLLECTION_NAMES as CONFIG_COLLECTION_NAMES
-from app.search.parliamentary_archives import prepare_collection_choices
 
 from .api import fetch_all_subjects, fetch_collection_api_entries
 from .constants import (
@@ -18,6 +17,7 @@ from .constants import (
     SUBJECTS_CACHE_TIMEOUT,
     WAGTAIL_API_CACHE_TIMEOUT,
 )
+from .utils import prepare_collection_choices
 
 logger = logging.getLogger(__name__)
 

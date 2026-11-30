@@ -82,9 +82,7 @@ class CacheCollectionChoicesTests(TestCase):
             status=HTTPStatus.OK,
         )
 
-        with self.assertLogs(
-            "app.search.parliamentary_archives", level="WARNING"
-        ) as lc:
+        with self.assertLogs("app.main.utils", level="WARNING") as lc:
             self.assertIsNone(cache.get("COLLECTION_CHOICES"))
             # Trigger the cache by calling get_collection_choices()
             # includes configured and unconfigured collections
@@ -92,8 +90,8 @@ class CacheCollectionChoicesTests(TestCase):
 
         self.assertCountEqual(
             [
-                "WARNING:app.search.parliamentary_archives:Missing collection values in API data [5+]: ['A', 'AB', 'ACE', 'ACT', 'AE']",
-                "WARNING:app.search.parliamentary_archives:Missing API values not present in the configured collection names [5+]: ['UNCONFIGNEWCOLLECTION']",
+                "WARNING:app.main.utils:Missing collection values in API data [5+]: ['A', 'AB', 'ACE', 'ACT', 'AE']",
+                "WARNING:app.main.utils:Missing API values not present in the configured collection names [5+]: ['UNCONFIGNEWCOLLECTION']",
             ],
             lc.output,
         )
