@@ -443,3 +443,15 @@ def build_hidden_collections_for_filter_list(form, is_filter_list_applied) -> li
             hidden_collections.extend(non_parliamentary_archive_selections)
 
     return hidden_collections
+
+
+def remove_parent_from_selected_values(selected_values: list[str]) -> list[str]:
+    """Removes the parent collection from the selected values e.g. Y is removed from the selected values."""
+    return [
+        value for value in selected_values if not is_parliamentary_archive_parent(value)
+    ]
+
+
+def keep_child_from_selected_values(selected_values: list[str]) -> list[str]:
+    """Keeps only the Y-child selections, e.g. YHC, YHL."""
+    return [value for value in selected_values if is_parliamentary_archive_child(value)]
