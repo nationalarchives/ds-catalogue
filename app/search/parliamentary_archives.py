@@ -195,7 +195,8 @@ def prepare_api_parent_child_entries_for_parliamentary_archives(
     if parent is None:
         # The API is expected to return parliamentary child collections
         # (e.g. YHC, YHL) together with their parent collection (Y).
-        # Log unexpected child-only responses rather than synthesising the parent.
+        # Log unexpected child-only responses rather than synthesising the parent
+        # or raising an error that would that would prevent the page from loading.
         if children:
             logger.warning(
                 "Received parliamentary child collections without parent collection Y",
