@@ -2,22 +2,32 @@ from http import HTTPStatus
 
 import responses
 from django.conf import settings
+from django.core.cache import cache
 from django.test import TestCase
 from django.utils.encoding import force_str
 
 from app.search.constants import MAX_FILTER_CHOICES, FieldsConstant
+from test.utils import patch_collection_choices
 
 
 class NestedCollectionFilterYPositionWithinMaxLimitTests(TestCase):
     """Test choices when 'Y' position is within the first MAX_FILTER_CHOICES entries."""
 
+    def setUp(self):
+        cache.clear()
+
+    def tearDown(self):
+        cache.clear()
+
     def test_max_filter_choices_constant(self):
         """Test that the MAX_FILTER_CHOICES constant is correctly set."""
         self.assertEqual(MAX_FILTER_CHOICES, 10)
 
+    @patch_collection_choices()
     @responses.activate
     def test_entry_with_y_position_within_max_filter_choices(
         self,
+        mock_collection_choices,
     ):
         """Test when the 'Y' parent is within the first MAX_FILTER_CHOICES entries."""
 
