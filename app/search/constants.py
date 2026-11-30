@@ -157,3 +157,7 @@ MDR_API_FILTER_START_DATE = "startDate"
 MDR_API_FILTER_END_DATE = "endDate"
 # TODO: backend - parish filter is not yet supported by the API
 MDR_API_FILTER_PARISH = "parish"
+
+MAX_FILTER_CHOICES = (
+    10  # max number of filter choices to display before showing "more" option
+)
