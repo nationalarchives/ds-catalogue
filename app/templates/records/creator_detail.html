@@ -20,8 +20,7 @@
 {% endblock stylesheets %}
 
 {% block beforeContent %}
-{# TODO: link 'Back to search results' and 'Start a new search' to the MDR search once available #}
-{{ top_navigation(record, request) }}
+{{ top_navigation(record, request, search_url=url('search:mdr') if record.creator_type == 'Manor' else None) }}
 {% endblock beforeContent %}
 
 {% block content %}

@@ -1,17 +1,18 @@
 {% from 'components/breadcrumbs/macro.html' import tnaBreadcrumbs %}
 {% from 'components/secondary-navigation/macro.html' import tnaSecondaryNavigation %}
 
-{% macro top_navigation(record, request, show_secondary_navigation=True) %}
+{% macro top_navigation(record, request, show_secondary_navigation=True, search_url=None) %}
+{% set search_url = search_url or url('search:catalogue') %}
 <div class="tna-background-tint">
   <div class="tna-container">
     <div class="tna-column tna-column--full">
     {% if request.GET.get('search') %}
       <div class="back-link-group tna-!--padding-top-s tna-!--padding-bottom-s">
-        <a href="{{ url('search:catalogue') }}?{{ request.GET.get('search') | sanitise_search_qs }}#record-{{ record.id }}" class="tna-back-link">
+        <a href="{{ search_url }}?{{ request.GET.get('search') | sanitise_search_qs }}#record-{{ record.id }}" class="tna-back-link">
           <!-- <i class="fa-solid fa-arrow-left back-link__icon" aria-hidden="true"></i> -->
           <span class="tna-back-link__inner">Back to search results</span>
         </a>
-        <a href="{{ url('search:catalogue') }}" class="back-link">
+        <a href="{{ search_url }}" class="back-link">
           <!-- <i class="fa-solid fa-search back-link__icon" aria-hidden="true"></i> -->
           <span class="back-link__text">Start a new search</span>
         </a>

@@ -19,6 +19,7 @@
 {% from 'search/macros/mdr_search_results.html' import mdr_search_results %}
 
 {%- set pageTitle = ('Error: ' if form.errors else '') ~ 'Manorial Documents Register search results' ~ ((' for "' ~ request.GET.q ~ '"') if request.GET.q else '') -%}
+{%- set encodedQuery = request.GET.urlencode() | base64_encode -%}
 
 {% block stylesheets %}
 {{ super() }}
@@ -235,7 +236,7 @@
     </div>
     <h2 class="tna-visually-hidden">Results</h2>
     {{ filters_not_applied_banner() if show_banner_for_filters_not_applied }}
-    {{ mdr_search_results(display_options, form.fields.display.value, results) }}
+    {{ mdr_search_results(display_options, form.fields.display.value, results, encodedQuery) }}
   </div>
   <div class="tna-column tna-column--full tna-!--margin-top-l">
     {{ tnaPagination(pagination) }}

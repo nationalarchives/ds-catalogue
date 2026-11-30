@@ -6,6 +6,7 @@ from django.conf import settings
 from django.test import TestCase
 
 from app.search.forms import FieldsConstant
+from config.utils.encoding import base64_encode
 
 MDR_SEARCH_URL = "/catalogue/manor-search/"
 SEARCH_TEMPLATE = "search/mdr_search.html"
@@ -260,7 +261,9 @@ class MDRSearchResultsTests(TestCase):
 
         # manor with collections
         html = result_html(response, "F238687")
-        self.assertIn('href="/catalogue/id/F238687/"', html)
+        self.assertIn(
+            f'href="/catalogue/id/F238687/?search={base64_encode("q=manor")}"', html
+        )
         self.assertIn("RICHMOND MANOR", html)
         self.assertIn("Manor", html)
         self.assertIn("61 collection(s) held by 9 archive(s)", html)

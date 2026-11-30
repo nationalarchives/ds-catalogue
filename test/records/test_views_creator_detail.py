@@ -1,3 +1,4 @@
+import re
 from http import HTTPStatus
 from urllib.parse import parse_qs, urlparse
 
@@ -8,6 +9,7 @@ from django.test import SimpleTestCase, TestCase
 from app.records.api import record_creator_collections
 from app.records.constants import RecordTypes
 from app.records.models import Record
+from config.utils.encoding import base64_encode
 
 CREATOR_TEMPLATE = "records/creator_detail.html"
 
@@ -352,6 +354,51 @@ class RecordCreatorDetailViewTests(TestCase):
             response.context_data["collections_pagination"]["previous"]["href"],
             "?page=1&search=abc",
         )
+
+    @responses.activate
+    def test_back_links_to_mdr_search(self):
+        add_creator_responses(RICHMOND_MANOR, search_response(COLLECTIONS, total=61))
+        search = base64_encode(
+            "q=richmond&parish=Richmond%2C+Surrey&county=Surrey&country=England&foo=bar"
+        )
+
+        response = self.client.get(f"/catalogue/id/F238687/?search={search}")
+
+        back_link = re.search(
+            r'<a href="([^"]+)" class="tna-back-link">', response.content.decode()
+        ).group(1)
+        back_url = urlparse(back_link.replace("&amp;", "&"))
+        self.assertEqual(back_url.path, "/catalogue/manor-search/")
+        self.assertEqual(back_url.fragment, "record-F238687")
+        self.assertEqual(
+            parse_qs(back_url.query),
+            {
+                "q": ["richmond"],
+                "parish": ["Richmond, Surrey"],
+                "county": ["Surrey"],
+                "country": ["England"],
+            },
+        )
+        self.assertContains(
+            response, '<a href="/catalogue/manor-search/" class="back-link">'
+        )
+
+    @responses.activate
+    def test_back_links_to_catalogue_search_for_other_creators(self):
+        add_creator_responses(
+            RICHMOND_MANOR | {"groupArray": [{"value": "creator"}]},
+            search_response(COLLECTIONS, total=61),
+        )
+
+        response = self.client.get(
+            f"/catalogue/id/F238687/?search={base64_encode('q=richmond')}"
+        )
+
+        self.assertContains(
+            response,
+            '<a href="/catalogue/search/?q=richmond#record-F238687" class="tna-back-link">',
+        )
+        self.assertContains(response, '<a href="/catalogue/search/" class="back-link">')
 
     @responses.activate
     def test_no_collections(self):

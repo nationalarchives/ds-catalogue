@@ -27,6 +27,9 @@ def _allowed_search_qs_keys() -> set[str]:
         FieldsConstant.ONLINE,
         FieldsConstant.CLOSURE,
         FieldsConstant.HELD_BY,
+        FieldsConstant.PARISH,
+        FieldsConstant.COUNTY,
+        FieldsConstant.COUNTRY,
         "page",
     }
     for field in date_fields:
