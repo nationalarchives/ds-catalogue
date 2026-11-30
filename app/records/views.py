@@ -3,6 +3,10 @@
 import logging
 import math
 
+from django.http import HttpResponse
+from django.http.request import MediaType
+from django.utils.decorators import method_decorator
+from django.views.decorators.vary import vary_on_headers
 from django.views.generic import TemplateView
 
 from app.errors import views as errors_view
@@ -11,6 +15,7 @@ from app.main.cache import fetch_global_notifications
 from app.records.api import record_creator_collections
 from app.records.enrichment import RecordEnrichmentHelper
 from app.records.labels import FIELD_LABELS
+from app.records.markdown import record_page_to_markdown
 from app.records.mixins import RecordContextMixin
 from app.records.models import Record
 from app.search.constants import PAGE_LIMIT
@@ -30,12 +35,70 @@ class RecordDetailView(RecordContextMixin, TemplateView):
     template_name = "records/record_detail.html"
     related_records_limit = 3
 
+    @method_decorator(vary_on_headers("Accept"))
     def get(self, request, *args, **kwargs):
-        """Renders page not found for an invalid page number."""
+        preferred_type = self._get_preferred_type(request)
+        if preferred_type is None:
+            return HttpResponse(
+                "Available representations: text/html, text/markdown.\n",
+                status=406,
+                content_type="text/plain; charset=utf-8",
+            )
+
         try:
-            return super().get(request, *args, **kwargs)
+            response = super().get(request, *args, **kwargs)
         except PageNotFound:
             return errors_view.page_not_found_error_view(request=request)
+        if preferred_type == "text/markdown; charset=utf-8":
+            response.add_post_render_callback(self._render_markdown)
+        return response
+
+    def _get_preferred_type(self, request):
+        ranges = [
+            MediaType(value)
+            for value in (request.headers.get("Accept") or "*/*").split(",")
+            if value.strip()
+        ]
+        for media_range in ranges:
+            try:
+                quality = float(media_range.params.get("q", 1))
+            except ValueError:
+                return None
+            if not 0 <= quality <= 1:
+                return None
+        preferred_type = None
+        preferred_priority = (0, -1)
+        for content_type in (
+            "text/html; charset=utf-8",
+            "text/markdown; charset=utf-8",
+        ):
+            matches = [
+                media_range
+                for media_range in ranges
+                if MediaType(content_type).match(media_range)
+            ]
+            # Specific q=0 exclusions take precedence over wildcards.
+            best_match = max(
+                matches,
+                key=lambda media_range: (
+                    media_range.specificity,
+                    media_range.quality,
+                ),
+                default=None,
+            )
+            if best_match is not None and best_match.quality > 0:
+                priority = (best_match.quality, best_match.specificity)
+                if priority > preferred_priority:
+                    preferred_type = content_type
+                    preferred_priority = priority
+        return preferred_type
+
+    def _render_markdown(self, response):
+        response.content = record_page_to_markdown(
+            response.content.decode(response.charset),
+            self.request.build_absolute_uri(),
+        )
+        response["Content-Type"] = "text/markdown; charset=utf-8"
 
     def get_template_names(self):
         """Determine template based on record type."""
