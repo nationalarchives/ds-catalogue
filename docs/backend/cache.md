@@ -23,12 +23,24 @@ from django.core.cache import cache
 cache.get("<KEY>")
 ```
 
-### Clear cache
+Alternatively, use the cache_manage management command:
+
+```
+docker compose exec app poetry run python manage.py cache_manage get COLLECTION_CHOICES
+```
+
+### Clear a specific cache
 
 ```
 from django.core.cache import cache
 
 cache.delete("<KEY>")
+```
+
+Alternatively, use the cache_manage management command:
+
+```
+docker compose exec app poetry run python manage.py cache_manage delete COLLECTION_CHOICES
 ```
 
 ### Clear all caches
@@ -38,3 +50,23 @@ from django.core.cache import cache
 
 cache.clear()
 ```
+
+Alternatively, use the cache_manage management command:
+
+```
+docker compose exec app poetry run python manage.py clearcache
+```
+
+### Refresh a specific cache
+
+```
+docker compose exec app poetry run python manage.py refresh_cache COLLECTION_CHOICES
+```
+
+## Available management commands
+
+| Command                     | Description                                        |
+| --------------------------- | -------------------------------------------------- |
+| `cache_manage get <KEY>`    | View a specific cache entry                        |
+| `cache_manage delete <KEY>` | Delete a specific cache entry                      |
+| `refresh_cache <KEY>`       | Fetch fresh data and update a specific cache entry |

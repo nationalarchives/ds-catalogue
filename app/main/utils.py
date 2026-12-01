@@ -6,10 +6,14 @@ logger = logging.getLogger(__name__)
 
 
 def prepare_collection_choices(
-    api_entries: list[dict[str, str | int]], config_collection_names: dict[str, str]
+    api_entries: list[dict[str, str | int]],
+    config_collection_names: dict[str, str],
+    log_all_missing: bool = False,
 ) -> tuple[tuple[str, str], ...]:
     """Prepares collection choices for the form. Returns a tuple of tuples containing collection choices, with configured names first,
     followed by unknown API values.
+    TODO: provision to view all missing values from command line or logs.
+    log_all_missing: If True, log all missing values; otherwise, log only the first 5.
     """
 
     # Extract API values
@@ -24,8 +28,14 @@ def prepare_collection_choices(
     ]
     if missing_collection_values_in_api_data:
         # Log a warning rather than raising an error that would prevent the page from loading.
+        missing_values = (
+            missing_collection_values_in_api_data
+            if log_all_missing
+            else f"[5+]: {missing_collection_values_in_api_data[:5]}"
+        )
         logger.warning(
-            f"Missing collection values in API data [5+]: {missing_collection_values_in_api_data[:5]}"
+            "Missing collection values in API data %s",
+            missing_values,
         )
 
     # Missing API values not present in the configured collection names
@@ -36,8 +46,14 @@ def prepare_collection_choices(
         # Log a warning rather than raising an error that would prevent the page from loading.
         # Refreshing the cache ensures the latest API values are included in the choices,
         # while configured collection names retain priority.
+        missing_values = (
+            missing_api_data_in_names
+            if log_all_missing
+            else f"[5+]: {missing_api_data_in_names[:5]}"
+        )
         logger.warning(
-            f"Missing API values not present in the configured collection names [5+]: {missing_api_data_in_names[:5]}"
+            "Missing API values not present in the configured collection names %s",
+            missing_values,
         )
 
     # Build choices: configured names first, followed by unknown API values
