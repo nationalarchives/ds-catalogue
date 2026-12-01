@@ -24,7 +24,6 @@ def prepare_collection_choices(
     ]
     if missing_collection_values_in_api_data:
         # Log a warning rather than raising an error that would prevent the page from loading.
-        # TODO: In future, investigate the missing data and implement a reconciliation mechanism.
         logger.warning(
             f"Missing collection values in API data [5+]: {missing_collection_values_in_api_data[:5]}"
         )
@@ -37,7 +36,6 @@ def prepare_collection_choices(
         # Log a warning rather than raising an error that would prevent the page from loading.
         # Refreshing the cache ensures the latest API values are included in the choices,
         # while configured collection names retain priority.
-        # TODO: Investigate and implement a reconciliation mechanism for missing API values.
         logger.warning(
             f"Missing API values not present in the configured collection names [5+]: {missing_api_data_in_names[:5]}"
         )
