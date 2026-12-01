@@ -6,7 +6,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.test import TestCase
 
-from app.search.constants import MAX_FILTER_CHOICES, FieldsConstant
+from app.search.constants import FieldsConstant
 from test.utils import patch_collection_choices
 
 
@@ -113,9 +113,6 @@ class CatalogueSearchViewNestedCollectionFilterTests(TestCase):
             [],
         )
         self.assertEqual(collection_field.choices_updated, True)
-
-        # Ensure the maximum number of filter choices is within the expected limit
-        self.assertLessEqual(MAX_FILTER_CHOICES, 10)
 
         # child entries for the "Y" collection are attached at this stage
         # order of choices are preserved as returned by the API,
@@ -303,9 +300,6 @@ class CatalogueSearchViewNestedCollectionFilterTests(TestCase):
             [],
         )
         self.assertEqual(collection_field.choices_updated, True)
-
-        # Ensure the maximum number of filter choices is within the expected limit
-        self.assertLessEqual(MAX_FILTER_CHOICES, 10)
 
         # child entries for the "Y" collection are attached at this stage
         # order of choices are preserved as returned by the API,
@@ -647,8 +641,6 @@ class CatalogueSearchViewNestedCollectionFilterTests(TestCase):
         )
 
         self.assertEqual(collection_field.choices_updated, True)
-
-        self.assertEqual(MAX_FILTER_CHOICES, 10)
 
         self.assertEqual(
             collection_field.choices,

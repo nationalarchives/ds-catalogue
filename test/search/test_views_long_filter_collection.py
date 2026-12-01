@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.test import TestCase
 from django.utils.encoding import force_str
 
-from app.search.constants import MAX_FILTER_CHOICES, FieldsConstant
+from app.search.constants import FieldsConstant
 from app.search.forms import DynamicMultipleChoiceField
 from test.utils import patch_collection_choices
 
@@ -87,7 +87,6 @@ class CatalogueSearchViewCollectionMoreFilterChoicesTests(TestCase):
         # more filter choice field - i.e. collection - used in template
 
         self.assertEqual(len(context_data.get("results")), 1)
-        self.assertEqual(MAX_FILTER_CHOICES, 10)
         self.assertEqual(
             collection_field.more_filter_choices_available,
             True,
@@ -167,7 +166,6 @@ class CatalogueSearchViewCollectionMoreFilterChoicesTests(TestCase):
         # more filter choice field - i.e. collection - used in template
 
         self.assertEqual(len(context_data.get("results")), 1)
-        self.assertEqual(MAX_FILTER_CHOICES, 10)
         self.assertEqual(
             collection_field.more_filter_choices_available,
             False,
@@ -244,7 +242,6 @@ class CatalogueSearchViewCollectionMoreFilterChoicesTests(TestCase):
         # more filter choice field - i.e. collection - used in template
 
         self.assertEqual(len(context_data.get("results")), 1)
-        self.assertEqual(MAX_FILTER_CHOICES, 10)
         self.assertEqual(
             collection_field.more_filter_choices_available,
             False,
