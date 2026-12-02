@@ -1,0 +1,266 @@
+@use "@nationalarchives/frontend/nationalarchives/tools/a11y" as a11yTools;
+@use "@nationalarchives/frontend/nationalarchives/tools/colour";
+@use "@nationalarchives/frontend/nationalarchives/tools/media";
+@use "@nationalarchives/frontend/nationalarchives/variables/a11y" as a11yVars;
+
+// ----------------------------------------------------------------------------
+// Universal Viewer overrides
+// ----------------------------------------------------------------------------
+// Loaded after the universalviewer package stylesheet on progressively enhanced pages.
+// Scoped under .tna-universal-viewer; !important only where UV sets inline
+// sizes or deep stock rules we need to beat.
+//
+// Tunables
+// --------
+// --uv-thumb-width          One-column thumbnail width
+// --uv-grid-left-width-open Left panel column width (must fit thumb + label)
+
+.tna-universal-viewer {
+  width: 100%;
+  // Viewport-tall stage in document flow so the image is usable on small
+  // portrait screens without locking body overflow. Header and footer sit
+  // above and below; users scroll the page to arrive at or leave the viewer.
+  height: 100vh;
+  height: 100svh;
+  background: #000;
+
+  @include media.on-large {
+    height: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  // Stock UV: .centerPanel is absolute + width 100%, so it runs under the open
+  // Contents panel and the previous-image control becomes unclickable.
+  // @include from(tablet) {
+  //   .centerPanel {
+  //     position: relative;
+  //     width: auto;
+  //     height: 100%;
+  //     inset: auto;
+  //   }
+  // }
+
+  // Keep OSD chrome (zoom, rotate, prev/next) above the canvas after pan/zoom
+  .openseadragon-container {
+    position: relative;
+
+    > .openseadragon-canvas {
+      z-index: 0;
+    }
+
+    > div:not(.openseadragon-canvas) {
+      z-index: 1;
+    }
+  }
+
+  .paging.btn {
+    z-index: 2 !important;
+    pointer-events: auto !important;
+  }
+
+
+  .thumb.oneCol {
+    .wrap {
+      width: var(--uv-thumb-width) !important;
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible;
+
+      img {
+        width: 100% !important;
+        height: auto !important;
+        max-width: none !important;
+        max-height: none !important;
+        object-fit: unset;
+        display: block;
+      }
+    }
+  }
+
+  // Expanded gallery stringifies a missing canvas label via String(null).
+  // UV then .show()s the caption, so this has to beat that inline display.
+  .galleryView .thumb .label[title="null"] {
+    display: none !important;
+  }
+
+  // Site focus (black and yellow, swapped on the dark template) instead of
+  // UV's cyan rings and browser Highlight outlines. The mixin uses
+  // !important, which is what beats the extension stylesheet UV injects.
+  :focus-visible {
+    @include a11yTools.focus-outline;
+  }
+
+  a:active,
+  button:active,
+  .btn:active,
+  input:active,
+  select:active,
+  textarea:active,
+  summary:active {
+    @include a11yTools.active-outline;
+  }
+
+  // These controls sit flush in a bar or an overflow:hidden panel, which
+  // clips the outside ring. Draw the same yellow-and-black pair inside.
+  .viewportNavButton:focus-visible,
+  .paging.btn:focus-visible,
+  .headerPanel .imageBtn:focus-visible,
+  .tna-uv-panel-toggle:focus-visible,
+  .tna-uv-panel-toggle.tna-uv-panel-focus:focus {
+    outline-offset: a11yVars.$focus-outline-outer-width * -1 !important;
+    box-shadow: inset 0 0 0 a11yVars.$focus-outline-total-width colour.brand-colour("yellow") !important;
+
+    .tna-template--dark-theme & {
+      box-shadow: inset 0 0 0 a11yVars.$focus-outline-total-width #000 !important;
+    }
+
+    .tna-template--system-theme & {
+      @media (prefers-color-scheme: dark) {
+        box-shadow: inset 0 0 0 a11yVars.$focus-outline-total-width #000 !important;
+      }
+    }
+  }
+
+  // UV paints a second cyan ring on the icon inside a focused button.
+  .btn:focus i,
+  .btn:focus-visible i,
+  .btn:focus span,
+  .btn:focus-visible span {
+    outline: none !important;
+  }
+
+  // Thumbs use a cyan border as their focus style, and the button is wider
+  // than the image because of the label column. Ring the image instead.
+  .thumb:focus,
+  .thumb:focus-visible {
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  .thumb:focus-visible .wrap {
+    @include a11yTools.focus-outline;
+  }
+
+  // The thumbnail list is overflow:hidden and flush to its edges, which
+  // clips the site ring (3px offset + 3px outline) down to a single line.
+  .thumbs {
+    padding: a11yVars.$focus-outline-total-width;
+  }
+
+  .iiif-gallery-component .header .btn.size-down:focus,
+  .iiif-gallery-component .header .btn.size-up:focus,
+  .iiif-gallery-component .header .btn.size-down:focus-visible,
+  .iiif-gallery-component .header .btn.size-up:focus-visible {
+    border-color: #565656 !important;
+  }
+
+  .tna-uv-panel-toggles {
+    float: left;
+    display: flex;
+    align-items: center;
+    height: 40px;
+    gap: 4px;
+    margin-right: 4px;
+  }
+
+  .top .title.tna-uv-panel-focus:focus {
+    @include a11yTools.focus-outline;
+  }
+
+  .tna-uv-panel-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid #565656;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+
+    .fa-solid {
+      flex-shrink: 0;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    &[aria-expanded="true"] {
+      background: #424242;
+      border-color: #fff;
+    }
+  }
+
+  // The page controls are a fixed 390px block in the middle of the bar.
+  // Below desktop the named buttons move onto their own row so they are
+  // not covered by that block. UV sizes the stage from the header height.
+  @include media.on-smaller-than-large {
+    .headerPanel {
+      height: 74px !important;
+    }
+
+    .tna-uv-panel-toggles {
+      position: absolute;
+      top: 40px;
+      left: 8px;
+      float: none;
+      width: auto;
+      height: 34px;
+      margin-right: 0;
+    }
+  }
+
+  // UV reveals this skip link in a 14px strip under the site header, so the
+  // sentence and its ring are cut off. Place the full line inside the viewer.
+  a.sr-only:focus-visible {
+    position: absolute !important;
+    z-index: 30;
+    top: a11yVars.$focus-outline-total-width + 2px;
+    left: a11yVars.$focus-outline-total-width + 2px;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0.25rem 0.5rem;
+    overflow: visible !important;
+    clip: auto !important;
+    white-space: normal !important;
+    background-color: #000;
+    line-height: 1.4;
+  }
+
+  input[type="range"]:focus::-webkit-slider-runnable-track,
+  input[type="range"]:focus::-moz-range-track,
+  input[type="range"]:focus::-webkit-slider-thumb,
+  input[type="range"]:focus::-moz-range-thumb {
+    border-color: transparent !important;
+    outline: none !important;
+  }
+}
+
+// Desktop: fill leftover viewport between pinned header and footer.
+// Below desktop the viewer is 100svh in a scrollable page instead, so the
+// image is not squeezed by stacked chrome and users can scroll past it.
+@include media.on-large {
+  body:has(.tna-image-viewer-enhanced--active) {
+    height: 100dvh;
+    overflow: hidden;
+
+    main {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex: 1;
+    }
+  }
+
+  .tna-image-viewer-enhanced--active {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+  }
+}

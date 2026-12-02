@@ -1,0 +1,10 @@
+@use "sass:meta";
+
+// ESM stylesheet from the universalviewer package. Compiled into
+// universal-viewer.css ahead of the overrides. dist/esm/index.css already
+// includes the loading-state rules from dist/uv.css.
+//
+// The package's much smaller dist/uv.css is not an alternative here: it pairs
+// with the UMD build, which injects the viewer shell's styles from its own
+// chunks. With the ESM build those styles only exist in this file.
+@include meta.load-css("universalviewer/dist/esm/index.css");

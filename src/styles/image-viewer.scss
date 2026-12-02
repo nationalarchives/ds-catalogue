@@ -1,0 +1,215 @@
+// The Universal Viewer stylesheet and its overrides live in
+// universal-viewer.scss, loaded on demand by image-viewer.js. Everything here
+// styles the page and the no-JS fallback, so it stays render-blocking.
+@use "@nationalarchives/frontend/nationalarchives/tools/media";
+
+// ============================================================================
+// Image Viewer Components
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// Image Viewer Start Component
+// ----------------------------------------------------------------------------
+// Initial component displayed on record page when starting the image viewer
+// Provides entry point with image preview and CTAs to open the viewers
+
+.tna-image-viewer-start {
+  padding: 1rem;
+  border-radius: 0.25rem;
+  background: #323334;
+}
+
+.tna-image-viewer-start__image {
+  margin: 0 auto;
+  max-width: max-content;
+}
+
+.tna-image-viewer-start__buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+// ----------------------------------------------------------------------------
+// Image Viewer Image Component
+// ----------------------------------------------------------------------------
+// Component for displaying individual images in the viewer
+// Handles image centering and responsive sizing
+
+.tna-image-viewer-image__image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  padding: 2rem 0;
+  box-sizing: border-box;
+
+  @include media.on-large {
+    height: 100%;
+  }
+}
+
+.tna-image-viewer-image__image img {
+  max-width: 1024px;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.tna-image-viewer-image__image .hi-res {
+  max-width: 1200px;
+}
+
+// ============================================================================
+// Image Viewer Layout Structure
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// Body Layout Adjustments
+// ----------------------------------------------------------------------------
+// Sets up full-height flex layout when image viewer header is present
+// Fixes header and footer in position on larger screen sizes
+// To remove the pinned header and footer, the styles within media.on-large can be removed.
+
+body:has(.tna-image-viewer-layout__header) {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+body:has(.tna-image-viewer-layout__header) main {
+  flex: 1;
+}
+
+// ----------------------------------------------------------------------------
+// Header and Footer Layout
+// ----------------------------------------------------------------------------
+
+.tna-image-viewer-layout__header {
+  .tna-container {
+    align-items: center;
+  }
+}
+
+.tna-image-viewer-layout__header,
+.tna-image-viewer-layout__footer {
+  flex-shrink: 0;
+}
+
+// ----------------------------------------------------------------------------
+// Footer Grid Layout
+// ----------------------------------------------------------------------------
+// Three-column grid layout for footer content on desktop
+// Accommodates back link, pagination/navigation, or back link
+
+.tna-image-viewer-layout__footer .tna-container {
+  @include media.on-large {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+.tna-image-viewer-layout__footer-controls {
+  justify-content: center;
+}
+
+.tna-footer__image-viewer-content {
+  text-align: center;
+}
+
+// ----------------------------------------------------------------------------
+// Image viewer list view
+// ----------------------------------------------------------------------------
+
+.tna-image-viewer__back-link {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+// ----------------------------------------------------------------------------
+// Image Display Layout
+// ----------------------------------------------------------------------------
+// Full-height flex layout for individual image display pages
+// Ensures images are centered both horizontally and vertically
+
+@include media.on-large {
+  body:has(.tna-image-viewer-image__image) main {
+    display: flex;
+    flex-direction: column;
+  }
+
+  body:has(.tna-image-viewer-image__image) .tna-image-viewer-layout__content {
+    // Room for overlay prev/next so the image stays fully visible between them
+    --uv-fallback-nav-gutter: 12rem;
+
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    // overflow: hidden;
+    position: relative;
+
+    .tna-section,
+    .tna-container,
+    .tna-column {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tna-container {
+      padding-inline: var(--uv-fallback-nav-gutter);
+      box-sizing: border-box;
+      width: 100%;
+    }
+  }
+
+  .tna-image-viewer-image__image {
+    position: relative;
+  }
+}
+
+.tna-image-viewer-image__navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+
+  @include media.on-large {
+    position: absolute;
+    z-index: 1;
+    top: 33vh;
+    left: 0;
+    right: 0;
+    transform: translateY(-50%);
+    // Full-width strip stays above the image for hit-testing on the buttons,
+    // but clicks in the gap pass through to the page underneath.
+    pointer-events: none;
+
+    > * {
+      pointer-events: auto;
+    }
+  }
+}
+
+// ============================================================================
+// Component Tweaks
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// Image Viewer Grid Styling
+// ----------------------------------------------------------------------------
+// Remove max-width from index grid container
+.tna-image-viewer__grid {
+  background-color: #323334;
+
+  .tna-container {
+    max-width: none;
+    padding: 0;
+  }
+}
