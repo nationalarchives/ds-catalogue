@@ -30,17 +30,6 @@
     min-height: 0;
   }
 
-  // Stock UV: .centerPanel is absolute + width 100%, so it runs under the open
-  // Contents panel and the previous-image control becomes unclickable.
-  // @include from(tablet) {
-  //   .centerPanel {
-  //     position: relative;
-  //     width: auto;
-  //     height: 100%;
-  //     inset: auto;
-  //   }
-  // }
-
   // Keep OSD chrome (zoom, rotate, prev/next) above the canvas after pan/zoom
   .openseadragon-container {
     position: relative;
