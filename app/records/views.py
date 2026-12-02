@@ -205,3 +205,9 @@ class RecordsHelpView(RecordContextMixin, TemplateView):
     """View for rendering help/guidance for users new to archives."""
 
     template_name = "records/new_to_archives.html"
+
+
+class RecordsImageViewerView(RecordContextMixin, TemplateView):
+    """View for rendering an image viewer for a record."""
+
+    template_name = "records/image_viewer.html"

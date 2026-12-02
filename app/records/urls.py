@@ -18,6 +18,11 @@ urlpatterns = [
         views.RecordsHelpView.as_view(),
         name="help",
     ),
+    path(
+        r"id/<id>/image-viewer/",
+        views.RecordsImageViewerView.as_view(),
+        name="image-viewer",
+    ),
     # TODO: Implement record_details_by_ref once Rosetta has support
     # path(
     #     r"ref/<path:reference>/",

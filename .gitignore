@@ -11,6 +11,7 @@ db.sqlite3
 /app/static/*.css.map
 /app/static/*.min.js
 /app/static/*.min.js.map
+/app/static/uv/
 
 # environment file - sensitive values
 .env

@@ -1,0 +1,14 @@
+// ----------------------------------------------------------------------------
+// Universal Viewer stylesheet
+// ----------------------------------------------------------------------------
+// The universalviewer package stylesheet plus our overrides, kept out of
+// image-viewer.css. Nothing in here applies until image-viewer.js has
+// enhanced the page: every selector sits under .tna-universal-viewer or
+// .tna-image-viewer-enhanced--active, so the no-JS fallback uses none of it.
+//
+// image-viewer.js requests this sheet while the Universal Viewer chunk
+// downloads and waits for it before mounting, so it costs nothing on first
+// render and is in place before the viewer appears.
+
+@use "image-viewer/universalviewer";
+@use "image-viewer/image-viewer-overrides.scss";
