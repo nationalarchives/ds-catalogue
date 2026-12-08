@@ -4,7 +4,6 @@ import responses
 from django.conf import settings
 from django.core.cache import cache
 from django.test import TestCase
-from django.utils.encoding import force_str
 
 from app.search.constants import FieldsConstant
 from test.utils import patch_collection_choices
@@ -118,92 +117,15 @@ class CatalogueSearchViewLevelFilterTests(TestCase):
         )
 
     @patch_collection_choices()
-    def test_search_with_invalid_level_filters_returns_error_with_no_results(
+    def test_search_with_unknown_filter_returns_400(
         self,
         mock_collection_choices,
     ):
-        """Test level filter with invalid param value.
-        No response mocking as we are testing invalid param handling only.
-        Also tests collection filter configured choices update based on level filter.
-        """
+        """Tests search with an unknown level filter."""
 
         # with valid and invalid param values
-        response = self.client.get(
-            "/catalogue/search/?q=ufo&level=Item&level=Division&level=invalid"
-        )
+        response = self.client.get("/catalogue/search/?level=DOESNOTEXIST")
 
-        form = response.context_data.get("form")
-        context_data = response.context_data
-        level_field = context_data.get("form").fields[FieldsConstant.LEVEL]
-        collection_field = response.context_data.get("form").fields["collection"]
-
-        html = force_str(response.content)
-
-        self.assertFalse(form.is_valid())
-
-        # test for presence of hidden inputs for invalid level params
-        self.assertIn("""<input type="hidden" name="level" value="Item">""", html)
-        self.assertIn("""<input type="hidden" name="level" value="Division">""", html)
-        self.assertIn("""<input type="hidden" name="level" value="invalid">""", html)
-
-        # returns None when errors present
-        self.assertEqual(context_data.get("results"), None)
-
-        self.assertEqual(
-            form.errors,
-            {
-                "level": {
-                    "text": "Enter a valid choice. Value(s) [Item, Division, invalid] "
-                    "do not belong to the available choices. Valid choices are "
-                    "[Department, Division, Series, Sub-series, Sub-sub-series, "
-                    "Piece, Item]"
-                }
-            },
-        )
-        self.assertEqual(
-            level_field.value,
-            ["Item", "Division", "invalid"],
-        )
-        self.assertEqual(level_field.cleaned, None)
-        self.assertEqual(level_field.choices_updated, True)
-        # invalid inputs are not shown, so items is empty
-        self.assertEqual(
-            level_field.items,
-            [],
-        )
-        # all inputs including invalid are shown in selected filters
-        self.assertEqual(
-            response.context_data.get("selected_filters"),
-            [
-                {
-                    "label": "Level: Item",
-                    "href": "?q=ufo&level=Division&level=invalid",
-                    "title": "Remove Item level",
-                },
-                {
-                    "label": "Level: Division",
-                    "href": "?q=ufo&level=Item&level=invalid",
-                    "title": "Remove Division level",
-                },
-                {
-                    "label": "Level: invalid",
-                    "href": "?q=ufo&level=Item&level=Division",
-                    "title": "Remove invalid level",
-                },
-            ],
-        )
-
-        # collection field configured choices should be empty
-        self.assertEqual(collection_field.choices_updated, True)
-        self.assertEqual(
-            collection_field.items,
-            [],
-        )
-
-        self.assertTrue(response.context_data.get("filters_visible"))
-        self.assertFalse(level_field.is_visible)
-
-        self.assertEqual(
-            response.context_data.get("show_banner_for_filters_not_applied"),
-            False,
-        )
+        self.assertEqual(response.status_code, HTTPStatus.BAD_REQUEST)
+        # Leave error page rendering to Nginx; do not return response details.
+        self.assertEqual(response.content, b"")

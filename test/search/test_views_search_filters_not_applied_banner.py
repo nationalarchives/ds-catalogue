@@ -203,27 +203,19 @@ class CatalogueSearchFiltersNotAppliedTests(TestCase):
         self.assertIn("Some filters have not been applied", html)
 
     @patch_collection_choices()
-    def test_filters_not_applied_banner_for_form_errors_no_results_found(
+    def test_filters_not_applied_banner_not_triggered_for_form_errors(
         self, mock_collection_choices
     ):
-        """Tests banner for search with no results - form errors causing filters not applied"""
+        """Tests that the banner is not triggered for form errors."""
 
         # default search for tna, display list view
         query = (
             "/catalogue/search/"
-            "?level=INVA:ID-VALUE"  # invalid level value causing form error
+            "?level=DOESNOTEXIST"  # invalid level value causing form error
             "&held_by=Lancashire+Archives"  # non tna filter not applicable to tna
         )
 
         response = self.client.get(query)
-        html = force_str(response.content)
-        form = response.context_data.get("form")
-        self.assertFalse(form.is_valid())
-
-        self.assertIn("No results found", html)
-        self.assertEqual(
-            response.context_data.get("show_banner_for_filters_not_applied"),
-            True,
-        )
-        # tests specific banner text in template
-        self.assertIn("Some filters have not been applied", html)
+        self.assertEqual(response.status_code, HTTPStatus.BAD_REQUEST)
+        # Leave error page rendering to Nginx; do not return response details.
+        self.assertEqual(response.content, b"")
