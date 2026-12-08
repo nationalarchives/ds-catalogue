@@ -48,7 +48,7 @@ def get_subjects_grouped_by_letter() -> dict:
                 cache.set(
                     SUBJECTS_CACHE_KEY,
                     data,
-                    timeout=SUBJECTS_CACHE_TIMEOUT,
+                    timeout=settings.SUBJECTS_CACHE_TIMEOUT,
                 )
         except Exception as e:
             # Fall back to an empty result if the API request fails,
