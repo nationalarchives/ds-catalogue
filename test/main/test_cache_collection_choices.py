@@ -90,8 +90,8 @@ class CacheCollectionChoicesTests(TestCase):
 
         self.assertCountEqual(
             [
-                "WARNING:app.main.utils:Missing collection values in API data [5+]: ['A', 'AB', 'ACE', 'ACT', 'AE']",
-                "WARNING:app.main.utils:Missing API values not present in the configured collection names [5+]: ['UNCONFIGNEWCOLLECTION']",
+                "WARNING:app.main.utils:Missing collection values in API data [First 5]: ['A', 'AB', 'ACE', 'ACT', 'AE']",
+                "WARNING:app.main.utils:Missing API values not present in the configured collection names [First 5]: ['UNCONFIGNEWCOLLECTION']",
             ],
             lc.output,
         )

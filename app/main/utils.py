@@ -31,7 +31,7 @@ def prepare_collection_choices(
         missing_values = (
             missing_collection_values_in_api_data
             if log_all_missing
-            else f"[5+]: {missing_collection_values_in_api_data[:5]}"
+            else f"[First 5]: {missing_collection_values_in_api_data[:5]}"
         )
         logger.warning(
             "Missing collection values in API data %s",
@@ -49,7 +49,7 @@ def prepare_collection_choices(
         missing_values = (
             missing_api_data_in_names
             if log_all_missing
-            else f"[5+]: {missing_api_data_in_names[:5]}"
+            else f"[First 5]: {missing_api_data_in_names[:5]}"
         )
         logger.warning(
             "Missing API values not present in the configured collection names %s",
