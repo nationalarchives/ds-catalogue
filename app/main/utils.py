@@ -16,8 +16,8 @@ def prepare_collection_choices(
     log_all_missing: If True, log all missing values; otherwise, log only the first 5.
     """
 
-    # Extract API values
-    api_values = {item["value"] for item in api_entries}
+    # Extract API values, order maintained as in the API response
+    api_values = [item["value"] for item in api_entries]
 
     # Identify missing entries:
     # This may be due to discrepancies between the configured collection names and the API data.
