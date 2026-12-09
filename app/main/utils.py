@@ -66,3 +66,14 @@ def prepare_collection_choices(
     choices = choices + tuple((value, value) for value in missing_api_data_in_names)
 
     return choices
+
+
+def prepare_held_by_choices(api_entries: list[dict]) -> tuple[tuple[str, str], ...]:
+    """Prepare held by choices from API entries.
+    E.g.
+    entries -> [{"value": "Held by A"}, {"value": "Held by B"}]
+    return -> (("Held by A", "Held by A"), ("Held by B", "Held by B"))
+    """
+    return tuple(
+        (entry["value"], entry["value"]) for entry in api_entries if "value" in entry
+    )

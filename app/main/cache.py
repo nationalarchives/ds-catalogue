@@ -7,17 +7,23 @@ from django.core.cache import cache
 from app.records.api import wagtail_request_handler
 from app.search.collection_names import COLLECTION_NAMES as CONFIG_COLLECTION_NAMES
 
-from .api import fetch_all_subjects, fetch_collection_api_entries
+from .api import (
+    fetch_all_subjects,
+    fetch_collection_api_entries,
+    fetch_held_by_api_entries,
+)
 from .constants import (
     COLLECTIONS_CHOICES_CACHE_KEY,
     COLLECTIONS_CHOICES_CACHE_TIMEOUT,
     GLOBAL_NOTIFICATIONS_CACHE_KEY,
+    HELD_BY_CHOICES_CACHE_KEY,
+    HELD_BY_CHOICES_CACHE_TIMEOUT,
     LANDING_PAGE_CACHE_KEY,
     SUBJECTS_CACHE_KEY,
     SUBJECTS_CACHE_TIMEOUT,
     WAGTAIL_API_CACHE_TIMEOUT,
 )
-from .utils import prepare_collection_choices
+from .utils import prepare_collection_choices, prepare_held_by_choices
 
 logger = logging.getLogger(__name__)
 
@@ -183,4 +189,24 @@ def get_collection_choices(
         # re-raise as choices are validated
         raise
 
+    return data
+
+
+def get_held_by_choices() -> tuple[tuple[str, str], ...]:
+    """Fetch and cache all Held By choices - prepare using api entries."""
+
+    data = cache.get(HELD_BY_CHOICES_CACHE_KEY)
+    if data is None:
+        try:
+            api_entries = fetch_held_by_api_entries()
+            data = prepare_held_by_choices(api_entries)
+            cache.set(
+                HELD_BY_CHOICES_CACHE_KEY,
+                data,
+                timeout=HELD_BY_CHOICES_CACHE_TIMEOUT,
+            )
+        except Exception as e:
+            logger.error(f"Failed to fetch all Held By entries: {e}")
+            # re-raise as choices are validated
+            raise
     return data
