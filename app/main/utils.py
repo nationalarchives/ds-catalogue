@@ -16,8 +16,8 @@ def prepare_collection_choices(
     log_all_missing: If True, log all missing values; otherwise, log only the first 5.
     """
 
-    # Extract API values
-    api_values = {item["value"] for item in api_entries}
+    # Extract API values, order maintained as in the API response
+    api_values = [item["value"] for item in api_entries]
 
     # Identify missing entries:
     # This may be due to discrepancies between the configured collection names and the API data.
@@ -31,7 +31,7 @@ def prepare_collection_choices(
         missing_values = (
             missing_collection_values_in_api_data
             if log_all_missing
-            else f"[5+]: {missing_collection_values_in_api_data[:5]}"
+            else f"[First 5]: {missing_collection_values_in_api_data[:5]}"
         )
         logger.warning(
             "Missing collection values in API data %s",
@@ -49,7 +49,7 @@ def prepare_collection_choices(
         missing_values = (
             missing_api_data_in_names
             if log_all_missing
-            else f"[5+]: {missing_api_data_in_names[:5]}"
+            else f"[First 5]: {missing_api_data_in_names[:5]}"
         )
         logger.warning(
             "Missing API values not present in the configured collection names %s",

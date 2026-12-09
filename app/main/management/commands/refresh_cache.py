@@ -1,6 +1,8 @@
+"""Constants and configuration for cache management commands."""
+
 from django.core.management.base import BaseCommand, CommandError
 
-from .constants import CACHE_HANDLERS
+from ._constants import CACHE_HANDLERS
 
 
 class Command(BaseCommand):
