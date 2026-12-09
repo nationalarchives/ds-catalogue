@@ -31,7 +31,7 @@ def patch_collection_choices(return_value: tuple[tuple[str, str], ...] | None = 
     """Mock collection choices to avoid unintended reuse of test API responses.
     Overrides the default collection choices for testing purposes.
     """
-    if not return_value:
+    if return_value is None:
         return_value = (
             ("Y", "Y - UK Parliament"),
             (

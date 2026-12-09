@@ -4,7 +4,7 @@ from unittest.mock import patch
 from django.core.management import CommandError, call_command
 from django.test import SimpleTestCase
 
-from app.main.management.commands.constants import CACHE_HANDLERS
+from app.main.management.commands._constants import CACHE_HANDLERS
 
 
 class RefreshCacheCommandTests(SimpleTestCase):

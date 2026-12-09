@@ -18,6 +18,7 @@ class CatalogueSearchViewNestedCollectionFilterTests(TestCase):
         cache.clear()
 
     @patch_collection_choices()
+    @responses.activate
     def test_search_with_unknown_filter_returns_400(self, mock_get_collection_choices):
         """Tests search with an unknown collection filter."""
 
@@ -28,6 +29,9 @@ class CatalogueSearchViewNestedCollectionFilterTests(TestCase):
         self.assertEqual(response.status_code, HTTPStatus.BAD_REQUEST)
         # Leave error page rendering to Nginx; do not return response details.
         self.assertEqual(response.content, b"")
+
+        # Validation must reject the request before the search API is called
+        self.assertEqual(len(responses.calls), 0)
 
     @patch_collection_choices()
     @responses.activate
