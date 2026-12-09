@@ -17,7 +17,6 @@ from .constants import (
 )
 from .parliamentary_archives import (
     is_parent_or_child_selected,
-    is_parliamentary_archive_parent,
     keep_child_from_selected_values,
     merge_choices,
     remove_parent_from_selected_values,
@@ -69,17 +68,6 @@ class NestedCollectionDynamicMultipleChoiceField(DynamicMultipleChoiceField):
         item["more_filter_choices_available"] = True
         item["more_filter_choices_text"] = more_filter_choices_text
         item["more_filter_choices_url"] = more_filter_choices_url
-
-    def remove_parent_from_selected_values(
-        self, selected_values: list[str]
-    ) -> list[str]:
-        """Removes the parent collection from the selected values if the long filter is applied."""
-        selected_values = [
-            value
-            for value in selected_values
-            if not is_parliamentary_archive_parent(value)
-        ]
-        return selected_values
 
     def get_missing_choices(
         self,
