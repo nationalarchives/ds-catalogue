@@ -192,8 +192,17 @@ def get_collection_choices(
     return data
 
 
-def get_held_by_choices() -> tuple[tuple[str, str], ...]:
-    """Fetch and cache all Held By choices - prepare using api entries."""
+def get_held_by_choices(
+    force_refresh: bool = False,
+) -> tuple[tuple[str, str], ...]:
+    """Fetch and cache all Held By choices - prepare using api entries.
+    force_refresh: If True, bypass the cache and fetch fresh data from the API.
+    """
+
+    if not force_refresh:
+        data = cache.get(HELD_BY_CHOICES_CACHE_KEY)
+        if data is not None:
+            return data
 
     data = cache.get(HELD_BY_CHOICES_CACHE_KEY)
     if data is None:
