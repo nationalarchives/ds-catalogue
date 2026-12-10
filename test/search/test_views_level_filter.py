@@ -117,6 +117,7 @@ class CatalogueSearchViewLevelFilterTests(TestCase):
         )
 
     @patch_collection_choices()
+    @responses.activate
     def test_search_with_unknown_filter_returns_400(
         self,
         mock_collection_choices,
@@ -129,3 +130,6 @@ class CatalogueSearchViewLevelFilterTests(TestCase):
         self.assertEqual(response.status_code, HTTPStatus.BAD_REQUEST)
         # Leave error page rendering to Nginx; do not return response details.
         self.assertEqual(response.content, b"")
+
+        # Validation must reject the request before the search API is called
+        self.assertEqual(len(responses.calls), 0)
