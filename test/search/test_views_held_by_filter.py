@@ -1,9 +1,13 @@
+from http import HTTPStatus
+
 import responses
 from django.conf import settings
+from django.core.cache import cache
 from django.test import TestCase
 
 from app.records.models import Record
 from app.search.constants import FieldsConstant
+from test.utils import patch_held_by_choices
 
 
 class CatalogueSearchViewHeldByFilterTests(TestCase):
@@ -12,11 +16,14 @@ class CatalogueSearchViewHeldByFilterTests(TestCase):
 
     def setUp(self):
         self.maxDiff = None
+        cache.clear()
 
+    def tearDown(self):
+        cache.clear()
+
+    @patch_held_by_choices()
     @responses.activate
-    def test_catalogue_search_context_for_held_by(
-        self,
-    ):
+    def test_catalogue_search_context_for_held_by(self, mock_held_by_choices):
 
         responses.add(
             responses.GET,
@@ -156,81 +163,18 @@ class CatalogueSearchViewHeldByFilterTests(TestCase):
             False,
         )
 
+    @patch_held_by_choices()
     @responses.activate
-    def test_catalogue_search_context_for_held_by_does_not_exist(
-        self,
-    ):
-
-        # data is empty, but bucket has count for nonTna group
-        responses.add(
-            responses.GET,
-            f"{settings.ROSETTA_API_URL}/search",
-            json={
-                "data": [],
-                "aggregations": [{"name": "longHeldBy", "total": 0, "other": 0}],
-                "buckets": [
-                    {
-                        "name": "group",
-                        "entries": [
-                            {"value": "nonTna", "count": 25},
-                        ],
-                        "total": 100,
-                        "other": 0,
-                    }
-                ],
-                "stats": {
-                    "total": 0,
-                    "results": 0,
-                },
-            },
-        )
+    def test_search_with_unknown_filter_returns_400(self, mock_get_held_by_choices):
+        """Tests search with an unknown collection filter."""
 
         response = self.client.get(
             "/catalogue/search/?group=nonTna&held_by=DOESNOTEXIST"
         )
 
-        context_data = response.context_data
-        form = context_data.get("form")
-        held_by_field = form.fields["held_by"]
+        self.assertEqual(response.status_code, HTTPStatus.BAD_REQUEST)
+        # Leave error page rendering to Nginx; do not return response details.
+        self.assertEqual(response.content, b"")
 
-        self.assertTrue(form.is_valid())
-
-        self.assertEqual(context_data.get("results"), [])
-        self.assertEqual(context_data.get("results_range"), None)
-        self.assertEqual(context_data.get("pagination"), None)
-
-        self.assertEqual(held_by_field.choices_updated, True)
-
-        self.assertEqual(held_by_field.value, ["DOESNOTEXIST"])
-        self.assertEqual(
-            held_by_field.cleaned,
-            ["DOESNOTEXIST"],
-        )
-        self.assertEqual(held_by_field.choices_updated, True)
-        self.assertEqual(
-            held_by_field.items,
-            [
-                {
-                    "checked": True,
-                    "text": "DOESNOTEXIST (0)",
-                    "value": "DOESNOTEXIST",
-                }
-            ],
-        )
-        self.assertEqual(
-            context_data.get("selected_filters"),
-            [
-                {
-                    "label": "Held by: DOESNOTEXIST",
-                    "href": "?group=nonTna",
-                    "title": "Remove DOESNOTEXIST held by",
-                },
-            ],
-        )
-        self.assertEqual(
-            held_by_field.more_filter_choices_available,
-            False,
-        )
-
-        self.assertTrue(response.context_data.get("filters_visible"))
-        self.assertTrue(held_by_field.is_visible)
+        # Validation must reject the request before the search API is called
+        self.assertEqual(len(responses.calls), 0)

@@ -2,20 +2,29 @@ from http import HTTPStatus
 
 import responses
 from django.conf import settings
+from django.core.cache import cache
 from django.test import TestCase
 
 from app.search.forms import (
     CatalogueSearchNonTnaForm,
     FieldsConstant,
 )
+from test.utils import patch_held_by_choices
 
 
 class CatalogueSearchViewGroupParamTests(TestCase):
     """Mainly tests the context.
     Group param decides which form to use."""
 
+    def setUp(self):
+        cache.clear()
+
+    def tearDown(self):
+        cache.clear()
+
+    @patch_held_by_choices()
     @responses.activate
-    def test_catalogue_search_context_with_non_tna_group(self):
+    def test_catalogue_search_context_with_non_tna_group(self, mock_held_by_choices):
 
         responses.add(
             responses.GET,
@@ -31,7 +40,21 @@ class CatalogueSearchViewGroupParamTests(TestCase):
                         }
                     }
                 ],
-                "aggregations": [],
+                "aggregations": [
+                    {
+                        "name": "longHeldBy",
+                        "entries": [
+                            {
+                                "value": "Devon Archives and Local Studies Service (South West Heritage Trust)",
+                                "doc_count": 1,
+                            },
+                            {
+                                "value": "National Library of Wales: Department of Collection Services",
+                                "doc_count": 1,
+                            },
+                        ],
+                    }
+                ],
                 "buckets": [
                     {
                         "name": "group",
@@ -102,3 +125,9 @@ class CatalogueSearchViewGroupParamTests(TestCase):
 
         self.assertTrue(response.context_data.get("filters_visible"))
         self.assertFalse(hasattr(group_field, "is_visible"))
+
+        # test held_by field choices and items
+        held_by_field = form.fields[FieldsConstant.HELD_BY]
+        self.assertEqual(len(held_by_field.choices), 2)
+        self.assertEqual(len(held_by_field.items), 2)
+        self.assertTrue(held_by_field.is_visible)

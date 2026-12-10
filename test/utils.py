@@ -94,3 +94,34 @@ def patch_collection_choices(return_value: tuple[tuple[str, str], ...] | None = 
         "app.search.forms.get_collection_choices",
         return_value=return_value,
     )
+
+
+def patch_held_by_choices(return_value: tuple[tuple[str, str], ...] | None = None):
+    """Mock choices to avoid unintended reuse of test API responses.
+    Overrides the default choices for testing purposes.
+    """
+    if not return_value:
+        return_value = (
+            (
+                "Devon Archives and Local Studies Service (South West Heritage Trust)",
+                "Devon Archives and Local Studies Service (South West Heritage Trust)",
+            ),
+            (
+                "National Library of Wales: Department of Collection Services",
+                "National Library of Wales: Department of Collection Services",
+            ),
+            ("Lancashire Archives", "Lancashire Archives"),
+            ("some value-1", "some value-1"),
+            ("some value-2", "some value-2"),
+            ("some value-3", "some value-3"),
+            ("some value-4", "some value-4"),
+            ("some value-5", "some value-5"),
+            ("some value-6", "some value-6"),
+            ("some value-7", "some value-7"),
+            ("some value-8", "some value-8"),
+            ("some value-9", "some value-9"),
+        )
+    return patch(
+        "app.search.forms.get_held_by_choices",
+        return_value=return_value,
+    )
