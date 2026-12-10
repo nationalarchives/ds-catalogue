@@ -204,18 +204,16 @@ def get_held_by_choices(
         if data is not None:
             return data
 
-    data = cache.get(HELD_BY_CHOICES_CACHE_KEY)
-    if data is None:
-        try:
-            api_entries = fetch_held_by_api_entries()
-            data = prepare_held_by_choices(api_entries)
-            cache.set(
-                HELD_BY_CHOICES_CACHE_KEY,
-                data,
-                timeout=HELD_BY_CHOICES_CACHE_TIMEOUT,
-            )
-        except Exception as e:
-            logger.error(f"Failed to fetch all Held By entries: {e}")
-            # re-raise as choices are validated
-            raise
+    try:
+        api_entries = fetch_held_by_api_entries()
+        data = prepare_held_by_choices(api_entries)
+        cache.set(
+            HELD_BY_CHOICES_CACHE_KEY,
+            data,
+            timeout=HELD_BY_CHOICES_CACHE_TIMEOUT,
+        )
+    except Exception as e:
+        logger.error(f"Failed to fetch all Held By entries: {e}")
+        # re-raise as choices are validated
+        raise
     return data
