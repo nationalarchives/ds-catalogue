@@ -206,6 +206,13 @@ def get_held_by_choices(
 
     try:
         api_entries = fetch_held_by_api_entries()
+        if not api_entries:
+            # NOTE: This is not an ideal situation as it means the API should not return
+            # any Held By entries also for the search results.
+            logger.warning(
+                "No Held By entries were fetched from the API. Cannot prepare held by choices for caching."
+            )
+            return ()
         data = prepare_held_by_choices(api_entries)
         cache.set(
             HELD_BY_CHOICES_CACHE_KEY,
