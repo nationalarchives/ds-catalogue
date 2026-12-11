@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.test import TestCase
 
 from app.search.constants import FieldsConstant
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices
 
 
 class CatalogueSearchViewLevelFilterTests(TestCase):
@@ -19,7 +19,7 @@ class CatalogueSearchViewLevelFilterTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_with_valid_level_filters(self, mock_collection_choices):
         """Test level filter with valid param value."""
@@ -116,7 +116,7 @@ class CatalogueSearchViewLevelFilterTests(TestCase):
             False,
         )
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_with_unknown_filter_returns_400(
         self,

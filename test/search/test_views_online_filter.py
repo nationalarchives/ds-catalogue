@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.test import TestCase
 
 from app.search.constants import FieldsConstant
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices
 
 
 class CatalogueSearchViewOnlineFilterTests(TestCase):
@@ -19,7 +19,7 @@ class CatalogueSearchViewOnlineFilterTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_with_valid_input(self, mock_collection_choices):
         """Test filter with valid param value."""
@@ -93,7 +93,7 @@ class CatalogueSearchViewOnlineFilterTests(TestCase):
             False,
         )
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     def test_search_with_invalid_input(self, mock_collection_choices):
         """Test filter with invalid param value."""
 

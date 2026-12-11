@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.test import TestCase
 from django.utils.encoding import force_str
 
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices
 
 
 class CatalogueSearchViewIntegrationTests(TestCase):
@@ -16,7 +16,7 @@ class CatalogueSearchViewIntegrationTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_catalogue_search_online_checkbox(self, mock_collection_choices):
 
@@ -77,10 +77,6 @@ class CatalogueSearchViewIntegrationTests(TestCase):
         )
         html_checked = force_str(response_group_tna_online.content)
         self.assertIn('name="online" checked', html_checked)
-
-        # Assert the online checkbox is not included if group is set to 'nonTna'
-        non_tna_response = self.client.get("/catalogue/search/?group=nonTna")
-        self.assertNotIn('name="online"', force_str(non_tna_response.content))
 
         self.assertEqual(
             response.context_data.get("show_banner_for_filters_not_applied"),

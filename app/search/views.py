@@ -500,7 +500,11 @@ class CatalogueSearchFormMixin(APIMixin, TemplateView):
         # and return a 400 response if so.
         if any(
             field_name in self.form.errors
-            for field_name in (FieldsConstant.COLLECTION, FieldsConstant.LEVEL)
+            for field_name in (
+                FieldsConstant.COLLECTION,
+                FieldsConstant.LEVEL,
+                FieldsConstant.HELD_BY,
+            )
         ):
             # Return only the 400 status code;
             # Nginx serves the corresponding error page.

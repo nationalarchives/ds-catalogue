@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.test import TestCase
 from django.utils.encoding import force_str
 
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices, mock_held_by_choices
 
 
 class CatalogueSearchFiltersNotAppliedTests(TestCase):
@@ -18,7 +18,7 @@ class CatalogueSearchFiltersNotAppliedTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_filters_not_applied_banner_for_tna(
         self,
@@ -86,11 +86,11 @@ class CatalogueSearchFiltersNotAppliedTests(TestCase):
         # tests specific banner text in template
         self.assertIn("Some filters have not been applied", html)
 
-    @patch_collection_choices()
+    @mock_held_by_choices()
     @responses.activate
     def test_filters_not_applied_banner_for_nontna_grid_view(
         self,
-        mock_collection_choices,
+        mock_held_by_choices,
     ):
         """Tests banner for NON TNA search - filters not applicable to non tna with Grid view"""
 
@@ -158,7 +158,7 @@ class CatalogueSearchFiltersNotAppliedTests(TestCase):
         # tests specific banner text in template
         self.assertIn("Some filters have not been applied", html)
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_filters_not_applied_banner_for_api_no_results_found(
         self, mock_collection_choices
@@ -202,7 +202,7 @@ class CatalogueSearchFiltersNotAppliedTests(TestCase):
         # tests specific banner text in template
         self.assertIn("Some filters have not been applied", html)
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     def test_filters_not_applied_banner_not_triggered_for_form_errors(
         self, mock_collection_choices
     ):

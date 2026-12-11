@@ -7,7 +7,7 @@ from app.lib.fields import (
     ToDateField,
 )
 from app.lib.forms import BaseForm
-from app.main.cache import get_collection_choices
+from app.main.cache import get_collection_choices, get_held_by_choices
 from app.records.constants import TnaLevels
 
 from .buckets import (
@@ -331,7 +331,8 @@ class CatalogueSearchNonTnaForm(CatalogueSearchCommonForm):
                 ),
                 FieldsConstant.HELD_BY: DynamicMultipleChoiceField(
                     label="Held by",
-                    choices=[],  # no initial choices as they are set dynamically
+                    choices=get_held_by_choices(),
+                    validate_input=True,
                     active_filter_label="Held by",
                     more_filter_choices_text="See more held by",
                 ),
