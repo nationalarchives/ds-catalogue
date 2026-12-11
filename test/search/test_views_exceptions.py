@@ -52,17 +52,17 @@ class TestCatalogueSearchViewExceptions(TestCase):
         view = CatalogueSearchView.as_view()
         for label, fields_constant, test_request in (
             # testing one representation per field type only
-            # # ChoiceField+variant
-            # (
-            #     "ChoiceField-group",
-            #     FieldsConstant.GROUP,
-            #     "/catalogue/search/?group=tna&group=nonTna",
-            # ),
-            # (
-            #     "ChoiceField-group-with-empty-value",
-            #     FieldsConstant.GROUP,
-            #     "/catalogue/search/?group=&group=nonTna",
-            # ),
+            # ChoiceField+variant
+            (
+                "ChoiceField-group",
+                FieldsConstant.GROUP,
+                "/catalogue/search/?group=tna&group=nonTna",
+            ),
+            (
+                "ChoiceField-group-with-empty-value",
+                FieldsConstant.GROUP,
+                "/catalogue/search/?group=&group=nonTna",
+            ),
             # CharField
             (
                 "CharField-q",
