@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.test import TestCase
 from django.utils.encoding import force_str
 
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices
 
 
 class CatalogueSearchViewIntegrationTests(TestCase):
@@ -16,7 +16,7 @@ class CatalogueSearchViewIntegrationTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_catalogue_search_online_checkbox(self, mock_collection_choices):
 

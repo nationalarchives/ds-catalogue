@@ -8,7 +8,7 @@ from django.utils.encoding import force_str
 
 from app.search.constants import Display, FieldsConstant
 from app.search.forms import CatalogueSearchCommonForm
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices
 
 
 class CatalogueSearchViewDisplayTests(TestCase):
@@ -20,7 +20,7 @@ class CatalogueSearchViewDisplayTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_with_default_display(self, mock_collection_choices):
         """Test filter with default display param value (LIST)."""
@@ -77,7 +77,7 @@ class CatalogueSearchViewDisplayTests(TestCase):
 
         self.assertEqual(response.context_data.get("selected_filters"), [])
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_with_grid_display(self, mock_collection_choices):
         """Test filter with display param value (GRID)."""
@@ -135,7 +135,7 @@ class CatalogueSearchViewDisplayTests(TestCase):
         self.assertEqual(response.context_data.get("selected_filters"), [])
         self.assertTrue(response.context_data.get("filters_visible"))
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     def test_search_with_invalid_display(self, mock_collection_choices):
         """Tests that an invalid display param returns the form with errors."""
 

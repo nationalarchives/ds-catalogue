@@ -11,7 +11,7 @@ from app.search.forms import (
     CatalogueSearchTnaForm,
     FieldsConstant,
 )
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices
 
 
 class CatalogueSearchViewDefaultTests(TestCase):
@@ -24,7 +24,7 @@ class CatalogueSearchViewDefaultTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_catalogue_search_context_without_params(self, mock_collection_choices):
 

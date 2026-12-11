@@ -27,7 +27,7 @@ def prevent_request_warnings(original_function):
     return new_function
 
 
-def patch_collection_choices(return_value: tuple[tuple[str, str], ...] | None = None):
+def mock_collection_choices(return_value: tuple[tuple[str, str], ...] | None = None):
     """Mock collection choices to avoid unintended reuse of test API responses.
     Overrides the default collection choices for testing purposes.
     """

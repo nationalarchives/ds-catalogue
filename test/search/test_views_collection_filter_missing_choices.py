@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.test import TestCase
 
 from app.search.constants import MAX_FILTER_CHOICES, FieldsConstant
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices
 
 
 class MissingChoicesCollectionFilterTests(TestCase):
@@ -23,7 +23,7 @@ class MissingChoicesCollectionFilterTests(TestCase):
 
         self.assertEqual(MAX_FILTER_CHOICES, 10)
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_for_filter_list_shows_missing_choices(self, mock_collection_choices):
         """Test that the filter list shows missing choices correctly
@@ -122,7 +122,7 @@ class MissingChoicesCollectionFilterTests(TestCase):
                     expected_items_with_missing_choices,
                 )
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_with_missing_choices_without_filter_list_below_max_limit(
         self, mock_collection_choices
@@ -237,7 +237,7 @@ class MissingChoicesCollectionFilterTests(TestCase):
             ],
         )
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_with_missing_choices_above_max_limit(self, mock_collection_choices):
         """Test that the filter list shows missing choices correctly withthout filter list param values"""
