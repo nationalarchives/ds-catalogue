@@ -9,7 +9,7 @@ from app.search.forms import (
     CatalogueSearchNonTnaForm,
     FieldsConstant,
 )
-from test.utils import patch_held_by_choices
+from test.utils import mock_held_by_choices
 
 
 class CatalogueSearchViewGroupParamTests(TestCase):
@@ -22,7 +22,7 @@ class CatalogueSearchViewGroupParamTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_held_by_choices()
+    @mock_held_by_choices()
     @responses.activate
     def test_catalogue_search_context_with_non_tna_group(self, mock_held_by_choices):
 

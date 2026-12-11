@@ -6,7 +6,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.test import TestCase
 
-from test.utils import patch_held_by_choices
+from test.utils import mock_held_by_choices
 
 
 class CatalogueSearchViewDebugAPINonTnaBucketTests(TestCase):
@@ -18,7 +18,7 @@ class CatalogueSearchViewDebugAPINonTnaBucketTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_held_by_choices()
+    @mock_held_by_choices()
     @patch("app.lib.api.logger")
     @responses.activate
     def test_catalogue_debug_api_non_tna(self, mock_logger, mock_held_by_choices):

@@ -96,7 +96,7 @@ def patch_collection_choices(return_value: tuple[tuple[str, str], ...] | None = 
     )
 
 
-def patch_held_by_choices(return_value: tuple[tuple[str, str], ...] | None = None):
+def mock_held_by_choices(return_value: tuple[tuple[str, str], ...] | None = None):
     """Mock choices to avoid unintended reuse of test API responses.
     Overrides the default choices for testing purposes.
     """

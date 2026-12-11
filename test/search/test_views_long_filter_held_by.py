@@ -8,7 +8,7 @@ from django.utils.encoding import force_str
 
 from app.search.constants import FieldsConstant
 from app.search.forms import DynamicMultipleChoiceField
-from test.utils import patch_held_by_choices
+from test.utils import mock_held_by_choices
 
 
 class CatalogueSearchViewHeldByMoreFilterChoicesTests(TestCase):
@@ -20,7 +20,7 @@ class CatalogueSearchViewHeldByMoreFilterChoicesTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_held_by_choices()
+    @mock_held_by_choices()
     @responses.activate
     def test_search_for_more_filter_choices_available_above_limit(
         self, mock_held_by_choices
@@ -97,7 +97,7 @@ class CatalogueSearchViewHeldByMoreFilterChoicesTests(TestCase):
             "?group=nonTna&filter_list=longHeldBy",
         )
 
-    @patch_held_by_choices()
+    @mock_held_by_choices()
     @responses.activate
     def test_search_for_filter_list_param_without_other_params(
         self, mock_held_by_choices
@@ -191,7 +191,7 @@ class CatalogueSearchViewHeldByMoreFilterChoicesTests(TestCase):
         self.assertNotIn("""<input type="hidden" name="sort" """, html)
         self.assertIn("""<input type="hidden" name="display" value="list">""", html)
 
-    @patch_held_by_choices()
+    @mock_held_by_choices()
     @responses.activate
     def test_search_for_filter_list_param_with_other_params(self, mock_held_by_choices):
         """Tests long filters are correctly processed with other params"""
@@ -297,7 +297,7 @@ class CatalogueSearchViewHeldByMoreFilterChoicesTests(TestCase):
             """<input type="hidden" name="covering_date_from-day" """, html
         )
 
-    @patch_held_by_choices()
+    @mock_held_by_choices()
     @responses.activate
     def test_search_for_filter_list_param_with_held_by_param(
         self, mock_held_by_choices

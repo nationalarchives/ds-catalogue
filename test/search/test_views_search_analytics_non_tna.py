@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.test import TestCase
 from django.utils.encoding import force_str
 
-from test.utils import patch_held_by_choices
+from test.utils import mock_held_by_choices
 
 
 class CatalogueSearchViewAnalyticsNonTnaTests(TestCase):
@@ -18,7 +18,7 @@ class CatalogueSearchViewAnalyticsNonTnaTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_held_by_choices()
+    @mock_held_by_choices()
     @responses.activate
     def test_search_analytics_without_filters(self, mock_held_by_choices):
         """Tests analytics metadata, data layer without filters"""
@@ -109,7 +109,7 @@ class CatalogueSearchViewAnalyticsNonTnaTests(TestCase):
             },
         )
 
-    @patch_held_by_choices()
+    @mock_held_by_choices()
     @responses.activate
     def test_search_analytics_with_filters(self, mock_held_by_choices):
         """Tests analytics metadata, data layer with filters"""
@@ -200,7 +200,7 @@ class CatalogueSearchViewAnalyticsNonTnaTests(TestCase):
             },
         )
 
-    @patch_held_by_choices()
+    @mock_held_by_choices()
     @responses.activate
     def test_search_analytics_with_no_results(self, mock_held_by_choices):
         """Tests analytics metadata, data layer when no results found"""

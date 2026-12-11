@@ -7,7 +7,7 @@ from django.test import TestCase
 
 from app.records.models import Record
 from app.search.constants import FieldsConstant
-from test.utils import patch_held_by_choices
+from test.utils import mock_held_by_choices
 
 
 class CatalogueSearchViewHeldByFilterTests(TestCase):
@@ -21,7 +21,7 @@ class CatalogueSearchViewHeldByFilterTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_held_by_choices()
+    @mock_held_by_choices()
     @responses.activate
     def test_catalogue_search_context_for_held_by(self, mock_held_by_choices):
 
@@ -163,7 +163,7 @@ class CatalogueSearchViewHeldByFilterTests(TestCase):
             False,
         )
 
-    @patch_held_by_choices()
+    @mock_held_by_choices()
     @responses.activate
     def test_search_with_unknown_filter_returns_400(self, mock_get_held_by_choices):
         """Tests search with an unknown collection filter."""

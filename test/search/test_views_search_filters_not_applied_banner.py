@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.test import TestCase
 from django.utils.encoding import force_str
 
-from test.utils import patch_collection_choices, patch_held_by_choices
+from test.utils import mock_held_by_choices, patch_collection_choices
 
 
 class CatalogueSearchFiltersNotAppliedTests(TestCase):
@@ -86,7 +86,7 @@ class CatalogueSearchFiltersNotAppliedTests(TestCase):
         # tests specific banner text in template
         self.assertIn("Some filters have not been applied", html)
 
-    @patch_held_by_choices()
+    @mock_held_by_choices()
     @responses.activate
     def test_filters_not_applied_banner_for_nontna_grid_view(
         self,
