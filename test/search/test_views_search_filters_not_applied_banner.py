@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.test import TestCase
 from django.utils.encoding import force_str
 
-from test.utils import mock_held_by_choices, mock_collection_choices
+from test.utils import mock_collection_choices, mock_held_by_choices
 
 
 class CatalogueSearchFiltersNotAppliedTests(TestCase):
