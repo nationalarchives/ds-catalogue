@@ -2,17 +2,25 @@ from http import HTTPStatus
 
 import responses
 from django.conf import settings
+from django.core.cache import cache
 from django.test import TestCase
 from django.utils.encoding import force_str
+
+from test.utils import mock_held_by_choices
 
 
 class CatalogueSearchViewAnalyticsNonTnaTests(TestCase):
     """Tests analytics metadata, data layer in CatalogueSearchView for Non TNA group"""
 
+    def setUp(self):
+        cache.clear()
+
+    def tearDown(self):
+        cache.clear()
+
+    @mock_held_by_choices()
     @responses.activate
-    def test_search_analytics_without_filters(
-        self,
-    ):
+    def test_search_analytics_without_filters(self, mock_held_by_choices):
         """Tests analytics metadata, data layer without filters"""
 
         # data present for input
@@ -101,10 +109,9 @@ class CatalogueSearchViewAnalyticsNonTnaTests(TestCase):
             },
         )
 
+    @mock_held_by_choices()
     @responses.activate
-    def test_search_analytics_with_filters(
-        self,
-    ):
+    def test_search_analytics_with_filters(self, mock_held_by_choices):
         """Tests analytics metadata, data layer with filters"""
 
         # data present for input
@@ -126,8 +133,8 @@ class CatalogueSearchViewAnalyticsNonTnaTests(TestCase):
                     {
                         "name": "longHeldBy",
                         "entries": [
-                            {"value": "BT", "doc_count": 50},
-                            {"value": "WO", "doc_count": 35},
+                            {"value": "Lancashire Archives", "doc_count": 50},
+                            {"value": "some value-1", "doc_count": 35},
                         ],
                         "total": 100,
                         "other": 50,
@@ -149,7 +156,7 @@ class CatalogueSearchViewAnalyticsNonTnaTests(TestCase):
             status=HTTPStatus.OK,
         )
 
-        query = "/catalogue/search/?group=nonTna&q=ufo&held_by=BT&held_by=WO&covering_date_from-year=1900&covering_date_to-year=1950"
+        query = "/catalogue/search/?group=nonTna&q=ufo&held_by=Lancashire+Archives&held_by=some+value-1&covering_date_from-year=1900&covering_date_to-year=1950"
         response = self.client.get(query)
 
         context_data = response.context_data
@@ -193,10 +200,9 @@ class CatalogueSearchViewAnalyticsNonTnaTests(TestCase):
             },
         )
 
+    @mock_held_by_choices()
     @responses.activate
-    def test_search_analytics_with_no_results(
-        self,
-    ):
+    def test_search_analytics_with_no_results(self, mock_held_by_choices):
         """Tests analytics metadata, data layer when no results found"""
 
         # no data for input

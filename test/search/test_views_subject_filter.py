@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.test import TestCase
 
 from app.search.constants import FieldsConstant
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices
 
 
 class CatalogueSearchViewSubjectsFilterTests(TestCase):
@@ -18,7 +18,7 @@ class CatalogueSearchViewSubjectsFilterTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_catalogue_search_context_with_valid_subjects_params(
         self, mock_collection_choices
@@ -139,7 +139,7 @@ class CatalogueSearchViewSubjectsFilterTests(TestCase):
             False,
         )
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_catalogue_search_context_with_invalid_subjects_params(
         self, mock_collection_choices
@@ -257,7 +257,7 @@ class CatalogueSearchViewSubjectsFilterTests(TestCase):
             False,
         )
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_catalogue_search_context_without_subjects_params(
         self, mock_collection_choices
@@ -345,7 +345,7 @@ class CatalogueSearchViewSubjectsFilterTests(TestCase):
             False,
         )
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_catalogue_search_context_with_subjects_param(
         self, mock_collection_choices

@@ -2,19 +2,28 @@ from http import HTTPStatus
 
 import responses
 from django.conf import settings
+from django.core.cache import cache
 from django.test import TestCase
 from django.utils.encoding import force_str
 
 from app.search.constants import FieldsConstant
 from app.search.forms import DynamicMultipleChoiceField
+from test.utils import mock_held_by_choices
 
 
 class CatalogueSearchViewHeldByMoreFilterChoicesTests(TestCase):
     """HeldBy filter is only available for Non Tna group."""
 
+    def setUp(self):
+        cache.clear()
+
+    def tearDown(self):
+        cache.clear()
+
+    @mock_held_by_choices()
     @responses.activate
     def test_search_for_more_filter_choices_available_above_limit(
-        self,
+        self, mock_held_by_choices
     ):
         """Tests more filter choices attributes are correctly set in context"""
 
@@ -88,9 +97,10 @@ class CatalogueSearchViewHeldByMoreFilterChoicesTests(TestCase):
             "?group=nonTna&filter_list=longHeldBy",
         )
 
+    @mock_held_by_choices()
     @responses.activate
     def test_search_for_filter_list_param_without_other_params(
-        self,
+        self, mock_held_by_choices
     ):
         """Tests long filters only - without other params"""
 
@@ -181,10 +191,9 @@ class CatalogueSearchViewHeldByMoreFilterChoicesTests(TestCase):
         self.assertNotIn("""<input type="hidden" name="sort" """, html)
         self.assertIn("""<input type="hidden" name="display" value="list">""", html)
 
+    @mock_held_by_choices()
     @responses.activate
-    def test_search_for_filter_list_param_with_other_params(
-        self,
-    ):
+    def test_search_for_filter_list_param_with_other_params(self, mock_held_by_choices):
         """Tests long filters are correctly processed with other params"""
 
         # 0 results for long filter
@@ -288,9 +297,10 @@ class CatalogueSearchViewHeldByMoreFilterChoicesTests(TestCase):
             """<input type="hidden" name="covering_date_from-day" """, html
         )
 
+    @mock_held_by_choices()
     @responses.activate
     def test_search_for_filter_list_param_with_held_by_param(
-        self,
+        self, mock_held_by_choices
     ):
         """Tests search for filter list param with held by param"""
 

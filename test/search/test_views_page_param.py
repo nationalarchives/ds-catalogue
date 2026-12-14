@@ -13,7 +13,7 @@ from app.search.constants import (
     PAGE_LIMIT_WARNING_THRESHOLD,
     RESULTS_PER_PAGE,
 )
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices
 
 
 class CatalogueSearchViewInvalidPageNumberTests(TestCase):
@@ -31,7 +31,7 @@ class CatalogueSearchViewInvalidPageNumberTests(TestCase):
         self.assertEqual(500, PAGE_LIMIT)
         self.assertEqual(20, RESULTS_PER_PAGE)
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     def test_invalid_page_number_param_returns_404(self, mock_collection_choices):
         """Test invalid page number param returns 404."""
 
@@ -43,7 +43,7 @@ class CatalogueSearchViewInvalidPageNumberTests(TestCase):
         response = self.client.get("/catalogue/search/?page=ABC")
         self.assertEqual(HTTPStatus.NOT_FOUND, response.status_code)
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @patch("app.lib.api.logger")
     @responses.activate
     def test_requested_page_exceed_total_calc_pages_returns_404(
@@ -97,7 +97,7 @@ class CatalogueSearchViewInvalidPageNumberTests(TestCase):
             "&from=700"
         )
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     def test_requested_page_above_page_limit_returns_404(self, mock_collection_choices):
         """Test page number param greater than PAGE_LIMIT returns 404."""
 
@@ -135,7 +135,7 @@ class CatalogueSearchViewValidPageNumberTests(TestCase):
         self.assertEqual(495, PAGE_LIMIT_WARNING_THRESHOLD)
         self.assertEqual(self.page_limit_warning, PAGE_LIMIT_WARNING_MESSAGE)
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @patch("app.lib.api.logger")
     @responses.activate
     def test_last_page_within_page_limit_and_page_warning_threshold(
@@ -227,7 +227,7 @@ class CatalogueSearchViewValidPageNumberTests(TestCase):
         # since it is below the PAGE_LIMIT_WARNING_THRESHOLD
         self.assertNotIn(self.page_limit_warning, html)
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @patch("app.lib.api.logger")
     @responses.activate
     def test_requesting_last_page_when_more_records_exist(

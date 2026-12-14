@@ -8,7 +8,7 @@ from django.utils.encoding import force_str
 
 from app.search.constants import FieldsConstant
 from app.search.forms import DynamicMultipleChoiceField
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices
 
 
 class CatalogueSearchViewSubjectMoreFilterChoicesTests(TestCase):
@@ -20,7 +20,7 @@ class CatalogueSearchViewSubjectMoreFilterChoicesTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_for_more_filter_choices_available_above_limit(
         self,
@@ -98,7 +98,7 @@ class CatalogueSearchViewSubjectMoreFilterChoicesTests(TestCase):
             "?filter_list=longSubject",
         )
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_for_filter_list_param_without_other_params(
         self,
@@ -192,7 +192,7 @@ class CatalogueSearchViewSubjectMoreFilterChoicesTests(TestCase):
         self.assertIn("""<input type="hidden" name="display" value="list">""", html)
         self.assertNotIn("""<input type="hidden" name="online" """, html)
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_for_filter_list_param_with_other_params(
         self,

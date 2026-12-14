@@ -8,7 +8,7 @@ from django.utils.encoding import force_str
 
 from app.search.constants import FieldsConstant
 from app.search.forms import DynamicMultipleChoiceField
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices
 
 
 class CatalogueSearchViewCollectionMoreFilterChoicesTests(TestCase):
@@ -20,7 +20,7 @@ class CatalogueSearchViewCollectionMoreFilterChoicesTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_for_more_filter_choices_available_above_limit(
         self, mock_collection_choices
@@ -99,7 +99,7 @@ class CatalogueSearchViewCollectionMoreFilterChoicesTests(TestCase):
             "?filter_list=longCollection",
         )
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_for_more_filter_choices_unavailable_at_limit(
         self,
@@ -176,7 +176,7 @@ class CatalogueSearchViewCollectionMoreFilterChoicesTests(TestCase):
             "",
         )
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_for_more_filter_choices_unavailable_below_limit(
         self,
@@ -252,7 +252,7 @@ class CatalogueSearchViewCollectionMoreFilterChoicesTests(TestCase):
             "",
         )
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_for_filter_list_param_without_other_params(
         self,
@@ -384,7 +384,7 @@ class CatalogueSearchViewCollectionMoreFilterChoicesTests(TestCase):
             html,
         )
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_for_filter_list_param_with_other_params(
         self,
@@ -509,7 +509,7 @@ class CatalogueSearchViewCollectionMoreFilterChoicesTests(TestCase):
             """<input type="hidden" name="covering_date_from-day" """, html
         )
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_for_filter_list_param_with_collection_param(
         self,
@@ -600,7 +600,7 @@ class CatalogueSearchViewCollectionMoreFilterChoicesTests(TestCase):
         # test hidden inputs
         self.assertNotIn("""<input type="hidden" name="collection" """, html)
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_for_parliament_filter_list_param_with_collection_param(
         self,
@@ -697,7 +697,7 @@ class CatalogueSearchViewCollectionMoreFilterChoicesTests(TestCase):
         self.assertIn("""<input type="hidden" name="collection" value="Y""", html)
         self.assertIn("""<input type="hidden" name="collection" value="BT""", html)
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_for_filter_list_param_with_parent_parliament_archive(
         self,
@@ -804,7 +804,7 @@ class CatalogueSearchViewCollectionMoreFilterChoicesTests(TestCase):
                         mfc_field.parliamentary_archive_collection_filter_list_applied
                     )
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_for_filter_list_param_with_child_parliament_archive_without_parent(
         self, mock_collection_choices

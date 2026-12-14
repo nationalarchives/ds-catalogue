@@ -7,7 +7,7 @@ from django.test import TestCase
 from django.utils.encoding import force_str
 
 from app.search.constants import MAX_FILTER_CHOICES, FieldsConstant
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices
 
 
 class NestedCollectionFilterYPositionAfterMaxLimitTests(TestCase):
@@ -23,7 +23,7 @@ class NestedCollectionFilterYPositionAfterMaxLimitTests(TestCase):
         """Test that the MAX_FILTER_CHOICES constant is correctly set."""
         self.assertEqual(MAX_FILTER_CHOICES, 10)
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_non_last_entry_with_y_position_after_max_filter_choices(
         self,
@@ -442,7 +442,7 @@ class NestedCollectionFilterYPositionAfterMaxLimitTests(TestCase):
         self.assertTrue(response.context_data.get("filters_visible"))
         self.assertTrue(collection_field.is_visible)
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_last_entry_with_y_position_after_max_filter_choices(
         self,

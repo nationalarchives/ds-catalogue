@@ -6,7 +6,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices
 
 
 @override_settings(DEBUG=False)
@@ -19,7 +19,7 @@ class CatalogueSearchViewDebugAPITnaBucketTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @patch("app.lib.api.logger")
     @responses.activate
     def test_catalogue_debug_api(self, mock_logger, mock_collection_choices):

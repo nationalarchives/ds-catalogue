@@ -6,6 +6,7 @@
 | -------------------------- | -------------------------------- |
 | SUBJECTS_GROUPED_BY_LETTER | Cached data for grouped subjects |
 | COLLECTION_CHOICES         | Cached collection choices        |
+| HELD_BY_CHOICES            | Cached held by choices           |
 
 # Cache invalidation
 

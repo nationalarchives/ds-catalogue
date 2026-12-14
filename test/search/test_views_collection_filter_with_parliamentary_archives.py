@@ -7,7 +7,7 @@ from django.core.cache import cache
 from django.test import TestCase
 
 from app.search.constants import FieldsConstant
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices
 
 
 class CatalogueSearchViewNestedCollectionFilterTests(TestCase):
@@ -20,7 +20,7 @@ class CatalogueSearchViewNestedCollectionFilterTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_preserves_parliamentary_archives_parent_within_first_n_entries(
         self, mock_collection_choices
@@ -198,7 +198,7 @@ class CatalogueSearchViewNestedCollectionFilterTests(TestCase):
         self.assertTrue(response.context_data.get("filters_visible"))
         self.assertTrue(collection_field.is_visible)
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_relocates_parliamentary_archives_parent_within_first_n_entries(
         self,
@@ -445,7 +445,7 @@ class CatalogueSearchViewNestedCollectionFilterTests(TestCase):
         self.assertTrue(response.context_data.get("filters_visible"))
         self.assertTrue(collection_field.is_visible)
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_with_non_parliamentary_archives(
         self,
@@ -550,7 +550,7 @@ class CatalogueSearchViewNestedCollectionFilterTests(TestCase):
         self.assertTrue(response.context_data.get("filters_visible"))
         self.assertTrue(collection_field.is_visible)
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @patch("app.lib.api.logger")
     @responses.activate
     def test_search_with_parliamentary_archives_parent(
@@ -801,7 +801,7 @@ class CatalogueSearchViewNestedCollectionFilterTests(TestCase):
             "&from=0"
         )
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @patch("app.lib.api.logger")
     @responses.activate
     def test_search_with_parliamentary_archives_parent_and_child(
@@ -973,7 +973,7 @@ class CatalogueSearchViewNestedCollectionFilterTests(TestCase):
             "&from=0"
         )
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @patch("app.lib.api.logger")
     @responses.activate
     def test_search_with_parliamentary_archives_child_without_parent(

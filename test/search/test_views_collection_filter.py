@@ -5,7 +5,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.test import TestCase
 
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices
 
 
 class CatalogueSearchViewNestedCollectionFilterTests(TestCase):
@@ -17,7 +17,7 @@ class CatalogueSearchViewNestedCollectionFilterTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_with_unknown_filter_returns_400(self, mock_get_collection_choices):
         """Tests search with an unknown collection filter."""
@@ -33,7 +33,7 @@ class CatalogueSearchViewNestedCollectionFilterTests(TestCase):
         # Validation must reject the request before the search API is called
         self.assertEqual(len(responses.calls), 0)
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_cached_collection_returns_no_results(self, mock_get_collection_choices):
         """Test when queried for a cached collection, but no results are returned."""

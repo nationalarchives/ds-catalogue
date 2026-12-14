@@ -5,7 +5,7 @@ from django.test import TestCase
 
 from app.search.constants import FieldsConstant
 from app.search.forms import CatalogueSearchBaseForm
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices
 
 
 class CatalogueSearchViewFilterListTests(TestCase):
@@ -17,7 +17,7 @@ class CatalogueSearchViewFilterListTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     def test_filter_list_choices(self, mock_collection_choices):
         """Tests that an invalid filter_list parameter returns the base form with errors."""
 

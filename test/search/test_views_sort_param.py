@@ -7,7 +7,7 @@ from django.test import TestCase
 
 from app.search.constants import FieldsConstant
 from app.search.forms import CatalogueSearchTnaForm
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices
 
 
 class CatalogueSearchViewSortParamTests(TestCase):
@@ -20,7 +20,7 @@ class CatalogueSearchViewSortParamTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_catalogue_search_context_with_sort_param(self, mock_collection_choices):
 
@@ -82,7 +82,7 @@ class CatalogueSearchViewSortParamTests(TestCase):
         self.assertEqual(response.context_data.get("selected_filters"), [])
         self.assertTrue(response.context_data.get("filters_visible"))
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     def test_search_with_invalid_sort(self, mock_collection_choices):
         """Tests invalid sort param returns base form with errors."""
 
@@ -118,7 +118,7 @@ class CatalogueSearchViewSortParamTests(TestCase):
             False,
         )
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     def test_filters_visible_with_invalid_sort_and_display(
         self, mock_collection_choices
     ):

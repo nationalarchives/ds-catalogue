@@ -7,7 +7,7 @@ from django.core.cache import cache
 from django.test import TestCase
 
 from app.search.forms import CatalogueSearchTnaForm, FieldsConstant
-from test.utils import patch_collection_choices
+from test.utils import mock_collection_choices
 
 
 class CoveringDateFilterTests(TestCase):
@@ -21,7 +21,7 @@ class CoveringDateFilterTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_with_all_date_parts(self, mock_collection_choices):
 
@@ -139,7 +139,7 @@ class CoveringDateFilterTests(TestCase):
         self.assertTrue(form.fields.get(FieldsConstant.OPENING_DATE_FROM).is_visible)
         self.assertTrue(form.fields.get(FieldsConstant.OPENING_DATE_TO).is_visible)
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_with_year_date_part(self, mock_collection_choices):
 
@@ -231,7 +231,7 @@ class CoveringDateFilterErrorTests(TestCase):
     def tearDown(self):
         cache.clear()
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_with_invalid_date_range(self, mock_collection_choices):
         """'From' date is after 'to' date.
@@ -315,7 +315,7 @@ class CoveringDateFilterErrorTests(TestCase):
         self.assertFalse(form.fields.get(FieldsConstant.OPENING_DATE_FROM).is_visible)
         self.assertFalse(form.fields.get(FieldsConstant.OPENING_DATE_TO).is_visible)
 
-    @patch_collection_choices()
+    @mock_collection_choices()
     @responses.activate
     def test_search_with_invalid_date_parts(self, mock_collection_choices):
         """'From' date is after 'to' date.
