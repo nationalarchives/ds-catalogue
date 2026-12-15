@@ -1,7 +1,8 @@
+import importlib.util
 import json
 import logging
 import os
-from sysconfig import get_path
+from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 from django.utils.csp import CSP
@@ -45,12 +46,28 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "config.urls"
 
+
+def get_package_templates_dir(
+    package_name: str, subdir: str = "templates"
+) -> Path | None:
+    spec = importlib.util.find_spec(package_name)
+    if spec and spec.origin:
+        candidate = Path(spec.origin).parent / subdir
+        if candidate.is_dir():
+            return candidate
+    return None
+
+
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.jinja2.Jinja2",
         "DIRS": [
-            os.path.join(BASE_DIR, "app/templates"),
-            os.path.join(get_path("platlib"), "tna_frontend_jinja/templates"),
+            p
+            for p in [
+                os.path.join(BASE_DIR, "app", "templates"),
+                get_package_templates_dir("tna_frontend_jinja", "templates"),
+            ]
+            if p is not None
         ],
         "APP_DIRS": True,
         "OPTIONS": {
