@@ -35,7 +35,7 @@
 
 {% block content %}
 <div class="tna-background-accent-light">
-  {{ global_alert_banners(request, global_alert, mourning_notice) }}
+  {{ global_alert_banners(global_alert, mourning_notice) }}
 </div>
 <div class="tna-background-accent-light tna-!--padding-top-s tna-!--padding-bottom-m">
   <div class="tna-container">
@@ -44,7 +44,6 @@
         <h1 class="tna-heading-l">{{ pageTitle }}</h1>
         {{ tnaSearchField({
           'label': 'Search by keyword, place, person, or catalogue reference',
-          'headingLevel': 2,
           'headingSize': 'xs',
           'id': 'search',
           'name': 'q',
@@ -218,7 +217,7 @@ hiding this work for now 22.09.2025-->
   {% if top_pages %}
   <div class="tna-container">
     <div class="tna-column tna-column--full">
-      <h3 class="tna-heading-l">Other ways to explore our collection</h3>
+      <h2 class="tna-heading-l">Other ways to explore our collection</h2>
     </div>
   </div>
   <ul class="tna-container">
@@ -260,7 +259,7 @@ hiding this work for now 22.09.2025-->
   {% if latest_articles %}
   <div class="tna-container tna-!--margin-top-l">
     <div class="tna-column tna-column--full">
-      <h3 class="tna-heading-l">Discover something new</h3>
+      <h2 class="tna-heading-l">Discover something new</h2>
     </div>
   </div>
   <ul class="tna-container tna-container--nested">
