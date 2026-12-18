@@ -26,11 +26,3 @@
 .tna-\!--align-centre {
   text-align: center !important;
 }
-
-.development-notice {
-  padding: spacing.space(1);
-
-  @include colour.blue-accent;
-  @include colour.thick-keyline-accent;
-  @include borders.rounded-border;
-}
