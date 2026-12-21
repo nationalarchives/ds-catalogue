@@ -85,7 +85,7 @@ class BaseField:
         try:
             self._cleaned = self.clean(self.value)
         except ValidationError as e:
-            self.add_error(str(e))
+            self.set_error(str(e))
 
         return not self._error
 
@@ -101,7 +101,7 @@ class BaseField:
         if self.required and not value:
             raise ValidationError(self.error_messages["required"])
 
-    def add_error(self, message):
+    def set_error(self, message):
         """Stores error message in the format of FE component"""
 
         self._error = {"text": message}

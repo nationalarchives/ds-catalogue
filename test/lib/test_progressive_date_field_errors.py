@@ -381,7 +381,7 @@ class BaseFormWithProgressiveDateErrorTest(TestCase):
 
 class ProgressiveDateCrossValidateAssignFieldErrorTest(TestCase):
     """Test assigns cross validation error to field.
-    Adds error to field in cross_validate using add_error method.
+    Adds error to field in cross_validate using set_error method.
     This is a different approach to the above test class.
     This approach means the field shows as having an error,
     so cleaned is None, but _cleaned retains the valid date value.
@@ -412,7 +412,7 @@ class ProgressiveDateCrossValidateAssignFieldErrorTest(TestCase):
                     and date_from.cleaned
                     and date_from.cleaned > date_to.cleaned
                 ):
-                    date_from.add_error(
+                    date_from.set_error(
                         "This date must be earlier than or equal to the 'to' date."
                     )
                     error_messages.append(

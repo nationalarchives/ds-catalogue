@@ -96,7 +96,7 @@ class AdvancedSearchForm(AdvancedSearchQForm):
             from_date = date_from.cleaned.strftime(DATE_DISPLAY_FORMAT)
             to_date = date_to.cleaned.strftime(DATE_DISPLAY_FORMAT)
 
-            date_from.add_error(
+            date_from.set_error(
                 "This date must be earlier than or equal to the 'to' date."
             )
             errors.append(
@@ -119,7 +119,7 @@ class AdvancedSearchForm(AdvancedSearchQForm):
             value = field.cleaned or ""
 
             if len(value) > ADV_SEARCH_TEXTAREA_MAX_CHARS:
-                field.add_error(
+                field.set_error(
                     f"This field must be {ADV_SEARCH_TEXTAREA_MAX_CHARS} characters or fewer."
                 )
                 errors.append(
@@ -128,7 +128,7 @@ class AdvancedSearchForm(AdvancedSearchQForm):
 
             lines = value.splitlines()
             if len(lines) > ADV_SEARCH_TEXTAREA_MAX_LINES:
-                field.add_error(
+                field.set_error(
                     f"This field must have no more than {ADV_SEARCH_TEXTAREA_MAX_LINES} lines."
                 )
                 errors.append(
@@ -218,7 +218,7 @@ class CatalogueSearchCommonForm(CatalogueSearchBaseForm):
             )
 
             # NOTE: add error after building cross field message to use cleaned date
-            date_from.add_error(field_message)
+            date_from.set_error(field_message)
 
             error_messages.append(cross_field_message)
 
