@@ -157,19 +157,24 @@ class CharField(BaseField):
 
 
 class ChoiceField(BaseField):
+    default_error_messages = {
+        "invalid_choice": (
+            "Enter a valid choice. [{value}] is not one of the available choices. "
+            "Valid choices are [{valid_choices}]"
+        )
+    }
+
     def __init__(self, choices: list[tuple[str, str]], **kwargs):
         """choices: format [(field value, display value),]."""
 
         super().__init__(**kwargs)
         self.choices = choices
 
-        # set the error message but do not add yet to the field's error_messages dictionary
-        self._choice_field_error_messages = {
-            "invalid_choice": (
-                "Enter a valid choice. [{value}] is not one of the available choices. "
-                "Valid choices are [{valid_choices}]"
-            )
-        }
+    def _get_default_error_messages(self):
+        messages = super()._get_default_error_messages()
+        # update with field specific error messages
+        messages.update(ChoiceField.default_error_messages)
+        return messages
 
     def _has_match(self, value, search_in):
         return value in search_in
@@ -189,15 +194,12 @@ class ChoiceField(BaseField):
 
         valid_choices = [value for value, _ in self.choices]
         if not self._has_match(value, valid_choices):
-            if "invalid_choice" not in self.error_messages:
-                # since these values are determined at this stage, check and add error message
-                self.error_messages["invalid_choice"] = (
-                    self._choice_field_error_messages["invalid_choice"].format(
-                        value=value or "Empty param value",
-                        valid_choices=", ".join(valid_choices),
-                    )
-                )
-            raise ValidationError(self.error_messages["invalid_choice"])
+            # construct the error text for invalid choice
+            error_text = self._error_messages["invalid_choice"].format(
+                value=value or "Empty param value",
+                valid_choices=", ".join(valid_choices),
+            )
+            raise ValidationError(error_text)
 
     @property
     def items(self):
@@ -212,6 +214,13 @@ class ChoiceField(BaseField):
 
 
 class DynamicMultipleChoiceField(BaseField):
+    default_error_messages = {
+        "invalid_choice": (
+            "Enter a valid choice. Value(s) [{value}] do not belong "
+            "to the available choices. Valid choices are [{valid_choices}]"
+        )
+    }
+
     def __init__(self, choices: list[tuple[str, str]], **kwargs):
         """
         choices: data format - [(field value, display value),]
@@ -274,13 +283,10 @@ class DynamicMultipleChoiceField(BaseField):
         # have been updated to reflect options from the API.
         self.choices_updated = False
 
-        # set the error message but do not add yet to the field's error_messages dictionary
-        self._dynamic_choice_field_error_messages = {
-            "invalid_choice": (
-                "Enter a valid choice. Value(s) [{value}] do not belong "
-                "to the available choices. Valid choices are [{valid_choices}]"
-            )
-        }
+    def _get_default_error_messages(self):
+        messages = super()._get_default_error_messages()
+        messages.update(DynamicMultipleChoiceField.default_error_messages)
+        return messages
 
     def _has_match_all(self, value, search_in):
         return all(item in search_in for item in value)
@@ -290,17 +296,12 @@ class DynamicMultipleChoiceField(BaseField):
             super().validate(value)
             if self.validate_input:
                 if not self._has_match_all(value, self.valid_choices):
-                    if "invalid_choice" not in self.error_messages:
-                        # since these values are determined at this stage, check and add error message
-                        self.error_messages["invalid_choice"] = (
-                            self._dynamic_choice_field_error_messages[
-                                "invalid_choice"
-                            ].format(
-                                value=", ".join(value),
-                                valid_choices=", ".join(self.valid_choices),
-                            )
-                        )
-                    raise ValidationError(self.error_messages["invalid_choice"])
+                    # construct the error text for invalid choice
+                    error_text = self._error_messages["invalid_choice"].format(
+                        value=", ".join(value),
+                        valid_choices=", ".join(self.valid_choices),
+                    )
+                    raise ValidationError(error_text)
 
         # TODO: FILTER_CHOICES_LIMIT: discuss limit with team
         # if (
