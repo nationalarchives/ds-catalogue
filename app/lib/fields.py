@@ -418,6 +418,17 @@ class MultiPartDateField(BaseField):
     Note: progressive data passes with all parts and progressive=True
     """
 
+    default_error_messages = {
+        "date_parts_incomplete": "Either all or none of the date parts (day, month, year) must be provided.",
+        "date_invalid": "Entered date must be a real date, for example Year 2017, Month 9, Day 23",
+        "date_parts_required": "All date parts (day, month, year) are required.",
+        "date_year_required": "Year value is required.",
+        "date_part_not_integer": "{key} must be an integer.",
+        "date_year_out_of_range": "Year must be between 1 and 9999.",
+        "date_month_out_of_range": "Month must be between 1 and 12.",
+        "date_day_out_of_range": "Day must be between 1 and 31.",
+    }
+
     def __init__(
         self,
         progressive: bool = True,
@@ -447,6 +458,11 @@ class MultiPartDateField(BaseField):
             DateKeys.DAY.value,
         ]
         super().__init__(**kwargs)
+
+    def _get_default_error_messages(self):
+        messages = super()._get_default_error_messages()
+        messages.update(MultiPartDateField.default_error_messages)
+        return messages
 
     def bind(self, name, value: QueryDict) -> None:
         """Extracts values from QueryDict and binds to a dict."""
@@ -493,9 +509,7 @@ class MultiPartDateField(BaseField):
 
         # validate complete date for non-progressive entry
         if not self.progressive and not self._is_complete_date(value):
-            raise ValidationError(
-                "Either all or none of the date parts (day, month, year) must be provided."
-            )
+            raise ValidationError(self._error_messages["date_parts_incomplete"])
 
         # validate date parts if any part entered
         year_int = self._validate_year_only(DateKeys.YEAR.value, value)
@@ -504,9 +518,7 @@ class MultiPartDateField(BaseField):
         if year_int and month_int and day_int:
             self._validate_full_date(year_int, month_int, day_int)
         if self.progressive and (not year_int and month_int and day_int):
-            raise ValidationError(
-                "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
-            )
+            raise ValidationError(self._error_messages["date_invalid"])
 
     def _validate_required(self, value):
         """Validates required field."""
@@ -517,12 +529,10 @@ class MultiPartDateField(BaseField):
         if self.required:
             if self.progressive:
                 if not year:
-                    raise ValidationError("Year value is required.")
+                    raise ValidationError(self._error_messages["date_year_required"])
             else:
                 if any(v == "" for v in value.values()):
-                    raise ValidationError(
-                        "All date parts (day, month, year) are required."
-                    )
+                    raise ValidationError(self._error_messages["date_parts_required"])
 
     def _validate_int(self, key, value) -> int:
         """Validates integer input for progressive date field."""
@@ -531,7 +541,10 @@ class MultiPartDateField(BaseField):
         try:
             int_value = int(input_value)
         except ValueError:
-            raise ValidationError(f"{key.capitalize()} must be an integer.") from None
+            error_text = self._error_messages["date_part_not_integer"].format(
+                key=key.capitalize()
+            )
+            raise ValidationError(error_text) from None
         return int_value
 
     def _validate_year_only(self, key, value) -> int | None:
@@ -542,7 +555,7 @@ class MultiPartDateField(BaseField):
         if year:
             year_int = self._validate_int(key, value)
             if not (1 <= year_int <= 9999):
-                raise ValidationError(f"{key.capitalize()} must be between 1 and 9999.")
+                raise ValidationError(self._error_messages["date_year_out_of_range"])
         return year_int
 
     def _validate_month_only(self, key, value) -> int | None:
@@ -553,7 +566,7 @@ class MultiPartDateField(BaseField):
         if month:
             month_int = self._validate_int(key, value)
             if not (1 <= month_int <= 12):
-                raise ValidationError(f"{key.capitalize()} must be between 1 and 12.")
+                raise ValidationError(self._error_messages["date_month_out_of_range"])
         return month_int
 
     def _validate_day_only(self, key, value) -> int | None:
@@ -564,7 +577,7 @@ class MultiPartDateField(BaseField):
         if day:
             day_int = self._validate_int(key, value)
             if not (1 <= day_int <= 31):
-                raise ValidationError(f"{key.capitalize()} must be between 1 and 31.")
+                raise ValidationError(self._error_messages["date_day_out_of_range"])
         return day_int
 
     def _validate_full_date(self, year: int, month: int, day: int):
@@ -573,9 +586,7 @@ class MultiPartDateField(BaseField):
         try:
             _ = date(year, month, day)
         except ValueError:
-            raise ValidationError(
-                "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
-            ) from None
+            raise ValidationError(self._error_messages["date_invalid"]) from None
 
     def _is_complete_date(self, value):
         """Checks if all or none of the date parts are filled."""
