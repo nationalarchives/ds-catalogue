@@ -37,13 +37,19 @@ class BaseField:
     5. Access field attributes
     """
 
+    # default error messages common to all fields.
+    # Subclasses should extend these defaults by adding
+    # their own error codes, not override existing codes.
+    # fmt: {code:text}
+    default_error_messages = {"required": "Value is required."}
+
     def __init__(
         self,
         label=None,
         required=False,
         hint="",
         active_filter_label=None,
-        error_messages=None,
+        error_messages: dict[str, str] | None = None,
     ):
         self.id = None  # set on bind
         self.label = label
@@ -54,14 +60,22 @@ class BaseField:
         self._error = {}
         self.choices = None  # applicable to certain fields ex choice
         self.active_filter_label = active_filter_label
-        self._base_field_error_messages = {"required": "Value is required."}
-        self.error_messages = self._base_field_error_messages.copy()
-        self.set_error_messages(error_messages)
+        self._error_messages = self._build_error_messages(error_messages)
 
-    def set_error_messages(self, error_messages: dict[str, str] | None):
-        """Update error messages for the field."""
-        if error_messages:
-            self.error_messages.update(error_messages)
+    def _get_default_error_messages(self):
+        """Return a copy of the default class level error messages.
+        Subclass to provide field-specific default error messages."""
+        return BaseField.default_error_messages.copy()
+
+    def _build_error_messages(self, error_messages=None):
+        """Return the final error messages by combining default and custom ones."""
+
+        messages = self._get_default_error_messages()
+
+        # user-provided messages override the default messages
+        messages.update(error_messages or {})
+
+        return messages
 
     def bind(self, name, value: list | str | QueryDict | dict) -> None:
         """Binds field name, value to the field. The value is usually from
@@ -99,7 +113,7 @@ class BaseField:
         """Basic validation. For more validation, Subclass and raise ValidationError"""
 
         if self.required and not value:
-            raise ValidationError(self.error_messages["required"])
+            raise ValidationError(self._error_messages["required"])
 
     def set_error(self, message):
         """Stores error message in the format of FE component"""
