@@ -18,6 +18,7 @@ from .constants import (
     ADV_SEARCH_TEXTAREA_MAX_CHARS,
     ADV_SEARCH_TEXTAREA_MAX_LINES,
     DATE_DISPLAY_FORMAT,
+    DATE_FIELD_ERROR_MESSAGES,
     Display,
     FieldsConstant,
     Sort,
@@ -70,6 +71,7 @@ class AdvancedSearchForm(AdvancedSearchQForm):
                 progressive=True,
                 date_ymd_separator=DATE_YMD_SEPARATOR,
                 hint="For example: 1997, 1999 and 1, or 1997 1 and 31",
+                error_messages=DATE_FIELD_ERROR_MESSAGES,
             ),
             FieldsConstant.COVERING_DATE_TO: ToDateField(
                 label="To",
@@ -270,24 +272,28 @@ class CatalogueSearchTnaForm(CatalogueSearchCommonForm):
                     active_filter_label="Record date from",
                     progressive=True,  # interfaces with FE component for progressive date entry
                     date_ymd_separator=DATE_YMD_SEPARATOR,  # FE component uses this value as separator for ymd date entry
+                    error_messages=DATE_FIELD_ERROR_MESSAGES,
                 ),
                 FieldsConstant.COVERING_DATE_TO: ToDateField(
                     label="To",
                     active_filter_label="Record date to",
                     progressive=True,  # interfaces with FE component for progressive date entry
                     date_ymd_separator=DATE_YMD_SEPARATOR,  # FE component uses this value as separator for ymd date entry
+                    error_messages=DATE_FIELD_ERROR_MESSAGES,
                 ),
                 FieldsConstant.OPENING_DATE_FROM: FromDateField(
                     label="From",
                     active_filter_label="Opening date from",
                     progressive=True,  # interfaces with FE component for progressive date entry
                     date_ymd_separator=DATE_YMD_SEPARATOR,  # FE component uses this value as separator for ymd date entry
+                    error_messages=DATE_FIELD_ERROR_MESSAGES,
                 ),
                 FieldsConstant.OPENING_DATE_TO: ToDateField(
                     label="To",
                     active_filter_label="Opening date to",
                     progressive=True,  # interfaces with FE component for progressive date entry
                     date_ymd_separator=DATE_YMD_SEPARATOR,  # FE component uses this value as separator for ymd date entry
+                    error_messages=DATE_FIELD_ERROR_MESSAGES,
                 ),
                 FieldsConstant.REFERENCE_NUMBER: DynamicMultipleChoiceField(
                     label="Reference numbers",
@@ -322,12 +328,14 @@ class CatalogueSearchNonTnaForm(CatalogueSearchCommonForm):
                     active_filter_label="Record date from",
                     progressive=True,  # interfaces with FE component for progressive date entry
                     date_ymd_separator=DATE_YMD_SEPARATOR,  # FE component uses this value as separator for ymd date entry
+                    error_messages=DATE_FIELD_ERROR_MESSAGES,
                 ),
                 FieldsConstant.COVERING_DATE_TO: ToDateField(
                     label="To",
                     active_filter_label="Record date to",
                     progressive=True,  # interfaces with FE component for progressive date entry
                     date_ymd_separator=DATE_YMD_SEPARATOR,  # FE component uses this value as separator for ymd date entry
+                    error_messages=DATE_FIELD_ERROR_MESSAGES,
                 ),
                 FieldsConstant.HELD_BY: DynamicMultipleChoiceField(
                     label="Held by",

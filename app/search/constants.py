@@ -111,3 +111,9 @@ NESTED_CHILDREN_KEY = "children"
 NESTED_IS_PARENT_KEY = "is_parent"
 NESTED_IS_CHILD_KEY = "is_child"
 HINT_KEY = "hint"
+
+
+# messages that override default date field error messages
+DATE_FIELD_ERROR_MESSAGES = {
+    "date_part_not_integer": "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+}

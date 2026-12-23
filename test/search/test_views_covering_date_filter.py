@@ -340,11 +340,11 @@ class CoveringDateFilterErrorTests(TestCase):
             form.errors,
             {
                 "covering_date_from": {
-                    "text": "Record date from: Year must be an integer.",
+                    "text": "Record date from: Entered date must be a real date, for example Year 2017, Month 9, Day 23",
                     "href": "#id_covering_date_from",
                 },
                 "covering_date_to": {
-                    "text": "Record date to: Year must be an integer.",
+                    "text": "Record date to: Entered date must be a real date, for example Year 2017, Month 9, Day 23",
                     "href": "#id_covering_date_to",
                 },
             },
@@ -359,7 +359,9 @@ class CoveringDateFilterErrorTests(TestCase):
         self.assertEqual(covering_date_from_field.cleaned, None)
         self.assertEqual(
             covering_date_from_field.error,
-            {"text": "Record date from: Year must be an integer."},
+            {
+                "text": "Record date from: Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+            },
         )
 
         # covering_date_to
@@ -370,7 +372,9 @@ class CoveringDateFilterErrorTests(TestCase):
         self.assertEqual(covering_date_to_field.cleaned, None)
         self.assertEqual(
             covering_date_to_field.error,
-            {"text": "Record date to: Year must be an integer."},
+            {
+                "text": "Record date to: Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+            },
         )
 
         # active filters
