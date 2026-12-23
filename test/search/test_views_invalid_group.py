@@ -27,7 +27,8 @@ class CatalogueSearchViewInvalidViewTests(TestCase):
             form.errors,
             {
                 "group": {
-                    "text": "Enter a valid choice. [INVALID] is not one of the available choices. Valid choices are [tna, nonTna]"
+                    "text": "group: Enter a valid choice. [INVALID] is not one of the available choices. Valid choices are [tna, nonTna]",
+                    "href": "#id_group",
                 }
             },
         )
@@ -37,7 +38,7 @@ class CatalogueSearchViewInvalidViewTests(TestCase):
         self.assertEqual(
             group_field.error,
             {
-                "text": "Enter a valid choice. [INVALID] is not one of the available choices. Valid choices are [tna, nonTna]"
+                "text": "group: Enter a valid choice. [INVALID] is not one of the available choices. Valid choices are [tna, nonTna]"
             },
         )
 

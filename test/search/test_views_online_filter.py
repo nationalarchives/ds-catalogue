@@ -106,7 +106,7 @@ class CatalogueSearchViewOnlineFilterTests(TestCase):
         self.assertEqual(
             online_field.error,
             {
-                "text": "Enter a valid choice. [INVALID] is not one of the available choices. Valid choices are [, true]"
+                "text": "Online only: Enter a valid choice. [INVALID] is not one of the available choices. Valid choices are [, true]"
             },
         )
         self.assertEqual(online_field.value, "INVALID")

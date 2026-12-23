@@ -14,6 +14,8 @@ from test.utils import mock_collection_choices
 class CatalogueSearchViewDisplayTests(TestCase):
     """Mainly tests the context."""
 
+    maxDiff = None
+
     def setUp(self):
         cache.clear()
 
@@ -153,7 +155,8 @@ class CatalogueSearchViewDisplayTests(TestCase):
             form.errors,
             {
                 "display": {
-                    "text": "Enter a valid choice. [INVALID] is not one of the available choices. Valid choices are [list, grid]"
+                    "text": "display: Enter a valid choice. [INVALID] is not one of the available choices. Valid choices are [list, grid]",
+                    "href": "#id_display",
                 }
             },
         )
@@ -163,7 +166,7 @@ class CatalogueSearchViewDisplayTests(TestCase):
         self.assertEqual(
             display_field.error,
             {
-                "text": "Enter a valid choice. [INVALID] is not one of the available choices. Valid choices are [list, grid]"
+                "text": "display: Enter a valid choice. [INVALID] is not one of the available choices. Valid choices are [list, grid]"
             },
         )
 

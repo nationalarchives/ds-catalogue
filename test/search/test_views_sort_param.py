@@ -97,7 +97,8 @@ class CatalogueSearchViewSortParamTests(TestCase):
             form.errors,
             {
                 "sort": {
-                    "text": "Enter a valid choice. [INVALID] is not one of the available choices. Valid choices are [, dateCovering:desc, dateCovering:asc, title:asc, title:desc]"
+                    "text": "sort: Enter a valid choice. [INVALID] is not one of the available choices. Valid choices are [, dateCovering:desc, dateCovering:asc, title:asc, title:desc]",
+                    "href": "#id_sort",
                 }
             },
         )
@@ -107,7 +108,7 @@ class CatalogueSearchViewSortParamTests(TestCase):
         self.assertEqual(
             sort_field.error,
             {
-                "text": "Enter a valid choice. [INVALID] is not one of the available choices. Valid choices are [, dateCovering:desc, dateCovering:asc, title:asc, title:desc]"
+                "text": "sort: Enter a valid choice. [INVALID] is not one of the available choices. Valid choices are [, dateCovering:desc, dateCovering:asc, title:asc, title:desc]"
             },
         )
         self.assertEqual(response.context_data.get("selected_filters"), [])
