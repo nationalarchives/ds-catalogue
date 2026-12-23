@@ -11,6 +11,7 @@
 {% from 'components/select/macro.html' import tnaSelect %}
 {% from 'components/skip-link/macro.html' import tnaSkipLink %}
 {% from 'components/text-input/macro.html' import tnaTextInput %}
+{% from 'components/error-summary/macro.html' import tnaErrorSummary %}
 
 {%- from 'macros/global_alert_banners.html' import global_alert_banners -%}
 {%- from 'macros/under_development_banner.html' import under_development_banner -%}
@@ -297,25 +298,16 @@
   {% else %}
   <div class="tna-column tna-column--width-3-4 tna-column--width-2-3-medium tna-column--full-small tna-column--full-tiny tna-!--margin-top-l">
     {{ filters_not_applied_banner() if show_banner_for_filters_not_applied }}
-    <h2 class="tna-heading-xl">No results found</h2>
-    <p>No results were found for your query.</p>
-    <p>Try widening your search.</p>
 
-    {# TODO: Error logging is temporary for demo and must be formalised #}
     {% if form.errors or form.non_field_errors %}
-      <h4>Form Errors</h4>
-      <dl class="tna-dl">
-        <dt>Param/ErrorName</dt>
-        <dd>Value</dd>
-        {% for field, error in form.errors.items() %}
-          <dt>{{ field }}</dt>
-          <dd>{{ error.text }}</dd>
-        {% endfor %}
-        {% for error in form.non_field_errors %}
-          <dt>NONFIELDERROR</dt>
-          <dd>{{ error.text }}</dd>
-        {% endfor %}
-      </dl>
+      {{ tnaErrorSummary({
+        'items': form.error_summary_items,
+        'title': 'There are errors in your search criteria',
+      }) }}
+    {% else %}
+      <h2 class="tna-heading-xl">No results found</h2>
+      <p>No results were found for your query.</p>
+      <p>Try widening your search.</p>
     {% endif %}
   </div>
   {% endif %}

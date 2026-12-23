@@ -92,15 +92,25 @@ class BaseForm:
     def errors(
         self,
     ) -> dict[str, dict[str, str]]:
-        """Returns field errors."""
+        """Return validation errors associated with individual fields"""
 
-        errors = {
-            field.name: field.error for field in self.fields.values() if field.error
-        }
+        errors: dict[str, dict[str, str]] = {}
+        for field in self.fields.values():
+            if field.error:
+                error = {
+                    field.name: {"text": field.error["text"], "href": f"#{field.id}"}
+                }
+                errors.update(error)
         return errors
 
     @property
+    def error_summary_items(self) -> list[dict[str, str]]:
+        """Return field errors formatted for the error summary component"""
+
+        return list(self.errors.values())
+
+    @property
     def non_field_errors(self) -> list[dict[str, str]]:
-        """Returns non field errors."""
+        """Return validation errors not associated with individual fields"""
 
         return self._non_field_errors or []
