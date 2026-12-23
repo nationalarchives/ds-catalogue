@@ -41,11 +41,23 @@ class BaseFormWithCharFieldTest(TestCase):
         form = self.get_form_with_char_field(data, required=True)
         valid_status = form.is_valid()
         self.assertEqual(valid_status, False)
-        self.assertEqual(form.errors, {"char_field": {"text": "Value is required."}})
+        self.assertEqual(
+            form.errors,
+            {
+                "char_field": {
+                    "text": "char_field: Value is required.",
+                    "href": "#id_char_field",
+                }
+            },
+        )
+        self.assertEqual(
+            form.error_summary_items,
+            [{"text": "char_field: Value is required.", "href": "#id_char_field"}],
+        )
         self.assertEqual(form.fields["char_field"].value, "")
         self.assertEqual(form.fields["char_field"].cleaned, None)
         self.assertEqual(
-            form.fields["char_field"].error, {"text": "Value is required."}
+            form.fields["char_field"].error, {"text": "char_field: Value is required."}
         )
 
     def test_form_with_char_field_with_no_params(self):
@@ -92,6 +104,8 @@ class BaseFormWithCharFieldTest(TestCase):
 
 
 class BaseFormWithChoiceFieldTest(TestCase):
+    maxDiff = None
+
     def get_form_with_choice_field(self, data=None, required=False):
 
         class MyTestForm(BaseForm):
@@ -121,7 +135,19 @@ class BaseFormWithChoiceFieldTest(TestCase):
         form = self.get_form_with_choice_field(data, required=True)
         valid_status = form.is_valid()
         self.assertEqual(valid_status, False)
-        self.assertEqual(form.errors, {"choice_field": {"text": "Value is required."}})
+        self.assertEqual(
+            form.errors,
+            {
+                "choice_field": {
+                    "text": "choice_field: Value is required.",
+                    "href": "#id_choice_field",
+                }
+            },
+        )
+        self.assertEqual(
+            form.error_summary_items,
+            [{"text": "choice_field: Value is required.", "href": "#id_choice_field"}],
+        )
         self.assertEqual(form.fields["choice_field"].value, "")
         self.assertEqual(form.fields["choice_field"].cleaned, None)
         self.assertEqual(
@@ -129,7 +155,8 @@ class BaseFormWithChoiceFieldTest(TestCase):
             [{"text": "Yes", "value": "yes"}, {"text": "No", "value": "no"}],
         )
         self.assertEqual(
-            form.fields["choice_field"].error, {"text": "Value is required."}
+            form.fields["choice_field"].error,
+            {"text": "choice_field: Value is required."},
         )
 
     def test_form_with_choice_field_with_no_params(self):
@@ -142,11 +169,21 @@ class BaseFormWithChoiceFieldTest(TestCase):
             form.errors,
             {
                 "choice_field": {
-                    "text": "Enter a valid choice. [Empty param value] is not "
+                    "text": "choice_field: Enter a valid choice. [Empty param value] is not "
                     "one of the available choices. Valid choices are "
-                    "[yes, no]"
+                    "[yes, no]",
+                    "href": "#id_choice_field",
                 }
             },
+        )
+        self.assertEqual(
+            form.error_summary_items,
+            [
+                {
+                    "text": "choice_field: Enter a valid choice. [Empty param value] is not one of the available choices. Valid choices are [yes, no]",
+                    "href": "#id_choice_field",
+                }
+            ],
         )
         self.assertEqual(form.fields["choice_field"].value, "")
         self.assertEqual(form.fields["choice_field"].cleaned, None)
@@ -157,7 +194,7 @@ class BaseFormWithChoiceFieldTest(TestCase):
         self.assertEqual(
             form.fields["choice_field"].error,
             {
-                "text": "Enter a valid choice. [Empty param value] is not "
+                "text": "choice_field: Enter a valid choice. [Empty param value] is not "
                 "one of the available choices. Valid choices are "
                 "[yes, no]"
             },
@@ -222,10 +259,11 @@ class BaseFormWithChoiceFieldTest(TestCase):
             {
                 "choice_field": {
                     "text": (
-                        "Enter a valid choice. "
+                        "choice_field: Enter a valid choice. "
                         "[yes ] is not one of the available choices. "
                         "Valid choices are [yes, no]"
-                    )
+                    ),
+                    "href": "#id_choice_field",
                 }
             },
         )
@@ -235,7 +273,7 @@ class BaseFormWithChoiceFieldTest(TestCase):
             form.fields["choice_field"].error,
             {
                 "text": (
-                    "Enter a valid choice. "
+                    "choice_field: Enter a valid choice. "
                     "[yes ] is not one of the available choices. "
                     "Valid choices are [yes, no]"
                 )
@@ -244,6 +282,8 @@ class BaseFormWithChoiceFieldTest(TestCase):
 
 
 class NewFieldWithRaiseValidationTest(TestCase):
+    maxDiff = None
+
     def get_form_with_new_field(self, data=None):
 
         class MyTestForm(BaseForm):
@@ -274,11 +314,25 @@ class NewFieldWithRaiseValidationTest(TestCase):
             self.assertEqual(status, False)
             self.assertEqual(
                 form.errors,
-                {"new_field": {"text": "Value is not in format YYYY-MM-DD"}},
+                {
+                    "new_field": {
+                        "text": "new_field: Value is not in format YYYY-MM-DD",
+                        "href": "#id_new_field",
+                    }
+                },
+            )
+            self.assertEqual(
+                form.error_summary_items,
+                [
+                    {
+                        "text": "new_field: Value is not in format YYYY-MM-DD",
+                        "href": "#id_new_field",
+                    }
+                ],
             )
             self.assertEqual(
                 form.fields["new_field"].error,
-                {"text": "Value is not in format YYYY-MM-DD"},
+                {"text": "new_field: Value is not in format YYYY-MM-DD"},
             )
         except Exception as e:
             self.fail(f"form.is_valid() raised an exception unexpectedly. {e!s}")

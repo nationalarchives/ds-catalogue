@@ -11,6 +11,8 @@ class BaseFormWithProgressiveDateRequiredErrorTest(TestCase):
     """Test Errors with FromDateField, ToDateField
     defaults progressive=True, required=True"""
 
+    maxDiff = None
+
     def get_form_with_date_fields(self, data=None):
 
         class MyTestForm(BaseForm):
@@ -58,9 +60,28 @@ class BaseFormWithProgressiveDateRequiredErrorTest(TestCase):
         self.assertEqual(
             self.form.errors,
             {
-                "join_date_from": {"text": "Year value is required."},
-                "join_date_to": {"text": "Year value is required."},
+                "join_date_from": {
+                    "text": "Join date from: Year value is required.",
+                    "href": "#id_join_date_from",
+                },
+                "join_date_to": {
+                    "text": "Join date to: Year value is required.",
+                    "href": "#id_join_date_to",
+                },
             },
+        )
+        self.assertEqual(
+            self.form.error_summary_items,
+            [
+                {
+                    "text": "Join date from: Year value is required.",
+                    "href": "#id_join_date_from",
+                },
+                {
+                    "text": "Join date to: Year value is required.",
+                    "href": "#id_join_date_to",
+                },
+            ],
         )
         self.assertEqual(
             self.form.non_field_errors,
@@ -72,7 +93,7 @@ class BaseFormWithProgressiveDateRequiredErrorTest(TestCase):
         self.assertEqual(self.date_from.cleaned, None)
         self.assertEqual(
             self.date_from.error,
-            {"text": "Year value is required."},
+            {"text": "Join date from: Year value is required."},
         )
 
         # join_date_to field
@@ -80,7 +101,7 @@ class BaseFormWithProgressiveDateRequiredErrorTest(TestCase):
         self.assertEqual(self.date_to.cleaned, None)
         self.assertEqual(
             self.date_to.error,
-            {"text": "Year value is required."},
+            {"text": "Join date to: Year value is required."},
         )
 
     def test_form_with_invalid_date_raises_error(self):
@@ -104,12 +125,27 @@ class BaseFormWithProgressiveDateRequiredErrorTest(TestCase):
             self.form.errors,
             {
                 "join_date_from": {
-                    "text": "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+                    "text": "Join date from: Entered date must be a real date, for example Year 2017, Month 9, Day 23",
+                    "href": "#id_join_date_from",
                 },
                 "join_date_to": {
-                    "text": "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+                    "text": "Join date to: Entered date must be a real date, for example Year 2017, Month 9, Day 23",
+                    "href": "#id_join_date_to",
                 },
             },
+        )
+        self.assertEqual(
+            self.form.error_summary_items,
+            [
+                {
+                    "text": "Join date from: Entered date must be a real date, for example Year 2017, Month 9, Day 23",
+                    "href": "#id_join_date_from",
+                },
+                {
+                    "text": "Join date to: Entered date must be a real date, for example Year 2017, Month 9, Day 23",
+                    "href": "#id_join_date_to",
+                },
+            ],
         )
         self.assertEqual(self.form.non_field_errors, [])
 
@@ -121,7 +157,7 @@ class BaseFormWithProgressiveDateRequiredErrorTest(TestCase):
         self.assertEqual(
             self.date_from.error,
             {
-                "text": "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+                "text": "Join date from: Entered date must be a real date, for example Year 2017, Month 9, Day 23"
             },
         )
 
@@ -133,7 +169,7 @@ class BaseFormWithProgressiveDateRequiredErrorTest(TestCase):
         self.assertEqual(
             self.date_to.error,
             {
-                "text": "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+                "text": "Join date to: Entered date must be a real date, for example Year 2017, Month 9, Day 23"
             },
         )
 
@@ -141,6 +177,8 @@ class BaseFormWithProgressiveDateRequiredErrorTest(TestCase):
 class BaseFormWithProgressiveDateErrorTest(TestCase):
     """Test Errors with FromDateField, ToDateField
     defaults progressive=True, required=False"""
+
+    maxDiff = None
 
     def get_form_with_date_fields(self, data=None):
 
@@ -230,12 +268,27 @@ class BaseFormWithProgressiveDateErrorTest(TestCase):
             self.form.errors,
             {
                 "join_date_from": {
-                    "text": "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+                    "text": "Join date from: Entered date must be a real date, for example Year 2017, Month 9, Day 23",
+                    "href": "#id_join_date_from",
                 },
                 "join_date_to": {
-                    "text": "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+                    "text": "Join date to: Entered date must be a real date, for example Year 2017, Month 9, Day 23",
+                    "href": "#id_join_date_to",
                 },
             },
+        )
+        self.assertEqual(
+            self.form.error_summary_items,
+            [
+                {
+                    "text": "Join date from: Entered date must be a real date, for example Year 2017, Month 9, Day 23",
+                    "href": "#id_join_date_from",
+                },
+                {
+                    "text": "Join date to: Entered date must be a real date, for example Year 2017, Month 9, Day 23",
+                    "href": "#id_join_date_to",
+                },
+            ],
         )
         self.assertEqual(self.form.non_field_errors, [])
 
@@ -247,7 +300,7 @@ class BaseFormWithProgressiveDateErrorTest(TestCase):
         self.assertEqual(
             self.date_from.error,
             {
-                "text": "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+                "text": "Join date from: Entered date must be a real date, for example Year 2017, Month 9, Day 23"
             },
         )
 
@@ -259,7 +312,7 @@ class BaseFormWithProgressiveDateErrorTest(TestCase):
         self.assertEqual(
             self.date_to.error,
             {
-                "text": "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+                "text": "Join date to: Entered date must be a real date, for example Year 2017, Month 9, Day 23"
             },
         )
 
@@ -274,7 +327,7 @@ class BaseFormWithProgressiveDateErrorTest(TestCase):
                 # expected value
                 {"year": "ABC", "month": "", "day": ""},
                 # expected error
-                "Year must be an integer.",
+                "Join date from: Year must be an integer.",
             ),
             (
                 # label
@@ -284,7 +337,7 @@ class BaseFormWithProgressiveDateErrorTest(TestCase):
                 # expected value
                 {"year": "0", "month": "", "day": ""},
                 # expected error
-                "Year must be between 1 and 9999.",
+                "Join date from: Year must be between 1 and 9999.",
             ),
             (
                 # label
@@ -294,7 +347,7 @@ class BaseFormWithProgressiveDateErrorTest(TestCase):
                 # expected value
                 {"year": "10000", "month": "", "day": ""},
                 # expected error
-                "Year must be between 1 and 9999.",
+                "Join date from: Year must be between 1 and 9999.",
             ),
             (
                 # label
@@ -304,7 +357,7 @@ class BaseFormWithProgressiveDateErrorTest(TestCase):
                 # expected value
                 {"year": "2000", "month": "ABC", "day": ""},
                 # expected error
-                "Month must be an integer.",
+                "Join date from: Month must be an integer.",
             ),
             (
                 # label
@@ -314,7 +367,7 @@ class BaseFormWithProgressiveDateErrorTest(TestCase):
                 # expected value
                 {"year": "2000", "month": "0", "day": ""},
                 # expected error
-                "Month must be between 1 and 12.",
+                "Join date from: Month must be between 1 and 12.",
             ),
             (
                 # label
@@ -324,7 +377,7 @@ class BaseFormWithProgressiveDateErrorTest(TestCase):
                 # expected value
                 {"year": "2000", "month": "13", "day": ""},
                 # expected error
-                "Month must be between 1 and 12.",
+                "Join date from: Month must be between 1 and 12.",
             ),
             (
                 # label
@@ -336,7 +389,7 @@ class BaseFormWithProgressiveDateErrorTest(TestCase):
                 # expected value
                 {"year": "2000", "month": "1", "day": "ABC"},
                 # expected error
-                "Day must be an integer.",
+                "Join date from: Day must be an integer.",
             ),
             (
                 # label
@@ -348,7 +401,7 @@ class BaseFormWithProgressiveDateErrorTest(TestCase):
                 # expected value
                 {"year": "2000", "month": "1", "day": "0"},
                 # expected error
-                "Day must be between 1 and 31.",
+                "Join date from: Day must be between 1 and 31.",
             ),
             (
                 # label
@@ -360,7 +413,7 @@ class BaseFormWithProgressiveDateErrorTest(TestCase):
                 # expected value
                 {"year": "2000", "month": "1", "day": "32"},
                 # expected error
-                "Day must be between 1 and 31.",
+                "Join date from: Day must be between 1 and 31.",
             ),
         )
 
@@ -386,6 +439,8 @@ class ProgressiveDateCrossValidateAssignFieldErrorTest(TestCase):
     This approach means the field shows as having an error,
     so cleaned is None, but _cleaned retains the valid date value.
     This means the valid date can still be used in active filters etc."""
+
+    maxDiff = None
 
     def get_form_with_date_fields(self, data=None):
 
@@ -415,9 +470,7 @@ class ProgressiveDateCrossValidateAssignFieldErrorTest(TestCase):
                     date_from.set_error(
                         "This date must be earlier than or equal to the 'to' date."
                     )
-                    error_messages.append(
-                        "Join date from: " + date_from.error.get("text")
-                    )
+                    error_messages.append(date_from.error.get("text"))
 
                 return error_messages
 
@@ -445,9 +498,19 @@ class ProgressiveDateCrossValidateAssignFieldErrorTest(TestCase):
             self.form.errors,
             {
                 "join_date_from": {
-                    "text": "This date must be earlier than or equal to the 'to' date."
+                    "text": "Join date from: This date must be earlier than or equal to the 'to' date.",
+                    "href": "#id_join_date_from",
                 }
             },
+        )
+        self.assertEqual(
+            self.form.error_summary_items,
+            [
+                {
+                    "text": "Join date from: This date must be earlier than or equal to the 'to' date.",
+                    "href": "#id_join_date_from",
+                }
+            ],
         )
         self.assertEqual(
             self.form.non_field_errors,
@@ -469,7 +532,9 @@ class ProgressiveDateCrossValidateAssignFieldErrorTest(TestCase):
         # Error assigned in cross_validate to field
         self.assertEqual(
             self.date_from.error,
-            {"text": "This date must be earlier than or equal to the 'to' date."},
+            {
+                "text": "Join date from: This date must be earlier than or equal to the 'to' date."
+            },
         )
 
         # join_date_to field
