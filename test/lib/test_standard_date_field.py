@@ -11,6 +11,8 @@ class BaseFormWithStandardDatesTest(TestCase):
     """Test BaseForm with FromDateField, ToDateField
     defaults progressive=False, required=False"""
 
+    maxDiff = None
+
     def get_form_with_date_fields(self, data=None):
 
         class MyTestForm(BaseForm):
@@ -163,10 +165,12 @@ class BaseFormWithStandardDatesTest(TestCase):
             self.form.errors,
             {
                 "join_date_from": {
-                    "text": "Either all or none of the date parts (day, month, year) must be provided."
+                    "text": "Join date from: Either all or none of the date parts (day, month, year) must be provided.",
+                    "href": "#id_join_date_from",
                 },
                 "join_date_to": {
-                    "text": "Either all or none of the date parts (day, month, year) must be provided."
+                    "text": "Join date to: Either all or none of the date parts (day, month, year) must be provided.",
+                    "href": "#id_join_date_to",
                 },
             },
         )
@@ -178,7 +182,7 @@ class BaseFormWithStandardDatesTest(TestCase):
         self.assertEqual(
             self.date_from.error,
             {
-                "text": "Either all or none of the date parts (day, month, year) must be provided."
+                "text": "Join date from: Either all or none of the date parts (day, month, year) must be provided."
             },
         )
 
@@ -188,7 +192,7 @@ class BaseFormWithStandardDatesTest(TestCase):
         self.assertEqual(
             self.date_to.error,
             {
-                "text": "Either all or none of the date parts (day, month, year) must be provided."
+                "text": "Join date to: Either all or none of the date parts (day, month, year) must be provided."
             },
         )
 
@@ -211,10 +215,12 @@ class BaseFormWithStandardDatesTest(TestCase):
             self.form.errors,
             {
                 "join_date_from": {
-                    "text": "Either all or none of the date parts (day, month, year) must be provided."
+                    "text": "Join date from: Either all or none of the date parts (day, month, year) must be provided.",
+                    "href": "#id_join_date_from",
                 },
                 "join_date_to": {
-                    "text": "Either all or none of the date parts (day, month, year) must be provided."
+                    "text": "Join date to: Either all or none of the date parts (day, month, year) must be provided.",
+                    "href": "#id_join_date_to",
                 },
             },
         )
@@ -228,7 +234,7 @@ class BaseFormWithStandardDatesTest(TestCase):
         self.assertEqual(
             self.date_from.error,
             {
-                "text": "Either all or none of the date parts (day, month, year) must be provided."
+                "text": "Join date from: Either all or none of the date parts (day, month, year) must be provided."
             },
         )
 
@@ -238,6 +244,6 @@ class BaseFormWithStandardDatesTest(TestCase):
         self.assertEqual(
             self.date_to.error,
             {
-                "text": "Either all or none of the date parts (day, month, year) must be provided."
+                "text": "Join date to: Either all or none of the date parts (day, month, year) must be provided."
             },
         )

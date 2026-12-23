@@ -64,7 +64,19 @@ class BaseFormWithDMCFieldValidateInputTrueTest(TestCase):
         form, dmc_field = self.create_form_with_dynamic_multiple_choice_field(data)
         valid_status = form.is_valid()
         self.assertEqual(valid_status, False)
-        self.assertEqual(form.errors, {"dmc_field": {"text": "Value is required."}})
+        self.assertEqual(
+            form.errors,
+            {
+                "dmc_field": {
+                    "text": "dmc_field: Value is required.",
+                    "href": "#id_dmc_field",
+                }
+            },
+        )
+        self.assertEqual(
+            form.error_summary_items,
+            [{"text": "dmc_field: Value is required.", "href": "#id_dmc_field"}],
+        )
         self.assertEqual(dmc_field.value, [])
         self.assertEqual(dmc_field.cleaned, None)
         # as this is not a view test, before items called, choices not updated
@@ -73,7 +85,7 @@ class BaseFormWithDMCFieldValidateInputTrueTest(TestCase):
         self.assertEqual(dmc_field.items, [])
         # as this is not a view test, after items called, choices are updated
         self.assertEqual(dmc_field.choices_updated, True)
-        self.assertEqual(dmc_field.error, {"text": "Value is required."})
+        self.assertEqual(dmc_field.error, {"text": "dmc_field: Value is required."})
 
     def test_form_with_dynamic_multiple_choice_field_with_param_with_valid_value(
         self,
@@ -161,11 +173,21 @@ class BaseFormWithDMCFieldValidateInputTrueTest(TestCase):
             {
                 "dmc_field": {
                     "text": (
-                        "Enter a valid choice. Value(s) [london, manchester] do not belong "
+                        "dmc_field: Enter a valid choice. Value(s) [london, manchester] do not belong "
                         "to the available choices. Valid choices are [london, leeds]"
-                    )
+                    ),
+                    "href": "#id_dmc_field",
                 }
             },
+        )
+        self.assertEqual(
+            form.error_summary_items,
+            [
+                {
+                    "text": "dmc_field: Enter a valid choice. Value(s) [london, manchester] do not belong to the available choices. Valid choices are [london, leeds]",
+                    "href": "#id_dmc_field",
+                }
+            ],
         )
         self.assertEqual(dmc_field.value, ["london", "manchester"])
         # as this is not a view test, before items called, choices not updated
@@ -178,7 +200,7 @@ class BaseFormWithDMCFieldValidateInputTrueTest(TestCase):
             dmc_field.error,
             {
                 "text": (
-                    "Enter a valid choice. Value(s) [london, manchester] do not belong "
+                    "dmc_field: Enter a valid choice. Value(s) [london, manchester] do not belong "
                     "to the available choices. Valid choices are [london, leeds]"
                 ),
             },

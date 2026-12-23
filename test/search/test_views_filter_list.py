@@ -36,7 +36,8 @@ class CatalogueSearchViewFilterListTests(TestCase):
             form.errors,
             {
                 "filter_list": {
-                    "text": "Enter a valid choice. [INVALID] is not one of the available choices. Valid choices are [, longCollection, longHeldBy, longSubject, longCollectionY]"
+                    "text": "filter_list: Enter a valid choice. [INVALID] is not one of the available choices. Valid choices are [, longCollection, longHeldBy, longSubject, longCollectionY]",
+                    "href": "#id_filter_list",
                 }
             },
         )
@@ -46,7 +47,7 @@ class CatalogueSearchViewFilterListTests(TestCase):
         self.assertEqual(
             filter_list_field.error,
             {
-                "text": "Enter a valid choice. [INVALID] is not one of the available choices. Valid choices are [, longCollection, longHeldBy, longSubject, longCollectionY]"
+                "text": "filter_list: Enter a valid choice. [INVALID] is not one of the available choices. Valid choices are [, longCollection, longHeldBy, longSubject, longCollectionY]"
             },
         )
 

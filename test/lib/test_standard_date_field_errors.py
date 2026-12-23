@@ -11,6 +11,8 @@ class BaseFormWithStandardDateRequiredErrorTest(TestCase):
     """Test Errors with FromDateField, ToDateField
     defaults progressive=False, required=True"""
 
+    maxDiff = None
+
     def get_form_with_date_fields(self, data=None):
 
         class MyTestForm(BaseForm):
@@ -59,12 +61,27 @@ class BaseFormWithStandardDateRequiredErrorTest(TestCase):
             self.form.errors,
             {
                 "join_date_from": {
-                    "text": "All date parts (day, month, year) are required."
+                    "text": "Join date from: All date parts (day, month, year) are required.",
+                    "href": "#id_join_date_from",
                 },
                 "join_date_to": {
-                    "text": "All date parts (day, month, year) are required."
+                    "text": "Join date to: All date parts (day, month, year) are required.",
+                    "href": "#id_join_date_to",
                 },
             },
+        )
+        self.assertEqual(
+            self.form.error_summary_items,
+            [
+                {
+                    "text": "Join date from: All date parts (day, month, year) are required.",
+                    "href": "#id_join_date_from",
+                },
+                {
+                    "text": "Join date to: All date parts (day, month, year) are required.",
+                    "href": "#id_join_date_to",
+                },
+            ],
         )
         self.assertEqual(
             self.form.non_field_errors,
@@ -76,7 +93,7 @@ class BaseFormWithStandardDateRequiredErrorTest(TestCase):
         self.assertEqual(self.date_from.cleaned, None)
         self.assertEqual(
             self.date_from.error,
-            {"text": "All date parts (day, month, year) are required."},
+            {"text": "Join date from: All date parts (day, month, year) are required."},
         )
 
         # join_date_to field
@@ -84,7 +101,7 @@ class BaseFormWithStandardDateRequiredErrorTest(TestCase):
         self.assertEqual(self.date_to.cleaned, None)
         self.assertEqual(
             self.date_to.error,
-            {"text": "All date parts (day, month, year) are required."},
+            {"text": "Join date to: All date parts (day, month, year) are required."},
         )
 
     def test_form_with_invalid_date_raises_error(self):
@@ -108,12 +125,27 @@ class BaseFormWithStandardDateRequiredErrorTest(TestCase):
             self.form.errors,
             {
                 "join_date_from": {
-                    "text": "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+                    "text": "Join date from: Entered date must be a real date, for example Year 2017, Month 9, Day 23",
+                    "href": "#id_join_date_from",
                 },
                 "join_date_to": {
-                    "text": "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+                    "text": "Join date to: Entered date must be a real date, for example Year 2017, Month 9, Day 23",
+                    "href": "#id_join_date_to",
                 },
             },
+        )
+        self.assertEqual(
+            self.form.error_summary_items,
+            [
+                {
+                    "text": "Join date from: Entered date must be a real date, for example Year 2017, Month 9, Day 23",
+                    "href": "#id_join_date_from",
+                },
+                {
+                    "text": "Join date to: Entered date must be a real date, for example Year 2017, Month 9, Day 23",
+                    "href": "#id_join_date_to",
+                },
+            ],
         )
         self.assertEqual(self.form.non_field_errors, [])
 
@@ -125,7 +157,7 @@ class BaseFormWithStandardDateRequiredErrorTest(TestCase):
         self.assertEqual(
             self.date_from.error,
             {
-                "text": "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+                "text": "Join date from: Entered date must be a real date, for example Year 2017, Month 9, Day 23"
             },
         )
 
@@ -137,7 +169,7 @@ class BaseFormWithStandardDateRequiredErrorTest(TestCase):
         self.assertEqual(
             self.date_to.error,
             {
-                "text": "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+                "text": "Join date to: Entered date must be a real date, for example Year 2017, Month 9, Day 23"
             },
         )
 
@@ -145,6 +177,8 @@ class BaseFormWithStandardDateRequiredErrorTest(TestCase):
 class BaseFormWithStandardDateErrorTest(TestCase):
     """Test Errors with FromDateField, ToDateField
     defaults progressive=False, required=False"""
+
+    maxDiff = None
 
     def get_form_with_date_fields(self, data=None):
 
@@ -236,12 +270,27 @@ class BaseFormWithStandardDateErrorTest(TestCase):
             self.form.errors,
             {
                 "join_date_from": {
-                    "text": "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+                    "text": "Join date from: Entered date must be a real date, for example Year 2017, Month 9, Day 23",
+                    "href": "#id_join_date_from",
                 },
                 "join_date_to": {
-                    "text": "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+                    "text": "Join date to: Entered date must be a real date, for example Year 2017, Month 9, Day 23",
+                    "href": "#id_join_date_to",
                 },
             },
+        )
+        self.assertEqual(
+            self.form.error_summary_items,
+            [
+                {
+                    "text": "Join date from: Entered date must be a real date, for example Year 2017, Month 9, Day 23",
+                    "href": "#id_join_date_from",
+                },
+                {
+                    "text": "Join date to: Entered date must be a real date, for example Year 2017, Month 9, Day 23",
+                    "href": "#id_join_date_to",
+                },
+            ],
         )
         self.assertEqual(self.form.non_field_errors, [])
 
@@ -253,7 +302,7 @@ class BaseFormWithStandardDateErrorTest(TestCase):
         self.assertEqual(
             self.date_from.error,
             {
-                "text": "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+                "text": "Join date from: Entered date must be a real date, for example Year 2017, Month 9, Day 23"
             },
         )
 
@@ -265,7 +314,7 @@ class BaseFormWithStandardDateErrorTest(TestCase):
         self.assertEqual(
             self.date_to.error,
             {
-                "text": "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
+                "text": "Join date to: Entered date must be a real date, for example Year 2017, Month 9, Day 23"
             },
         )
 
@@ -280,7 +329,7 @@ class BaseFormWithStandardDateErrorTest(TestCase):
                 # expected value
                 {"year": "ABC", "month": "", "day": ""},
                 # expected error
-                "Either all or none of the date parts (day, month, year) must be provided.",
+                "Join date from: Either all or none of the date parts (day, month, year) must be provided.",
             ),
             (
                 # label
@@ -290,7 +339,7 @@ class BaseFormWithStandardDateErrorTest(TestCase):
                 # expected value
                 {"year": "0", "month": "", "day": ""},
                 # expected error
-                "Either all or none of the date parts (day, month, year) must be provided.",
+                "Join date from: Either all or none of the date parts (day, month, year) must be provided.",
             ),
             (
                 # label
@@ -300,7 +349,7 @@ class BaseFormWithStandardDateErrorTest(TestCase):
                 # expected value
                 {"year": "10000", "month": "", "day": ""},
                 # expected error
-                "Either all or none of the date parts (day, month, year) must be provided.",
+                "Join date from: Either all or none of the date parts (day, month, year) must be provided.",
             ),
             (
                 # label
@@ -312,7 +361,7 @@ class BaseFormWithStandardDateErrorTest(TestCase):
                 # expected value
                 {"year": "10000", "month": "1", "day": "1"},
                 # expected error
-                "Year must be between 1 and 9999.",
+                "Join date from: Year must be between 1 and 9999.",
             ),
             (
                 # label
@@ -324,7 +373,7 @@ class BaseFormWithStandardDateErrorTest(TestCase):
                 # expected value
                 {"year": "TEST", "month": "1", "day": "1"},
                 # expected error
-                "Year must be an integer.",
+                "Join date from: Year must be an integer.",
             ),
             (
                 # label
@@ -334,7 +383,7 @@ class BaseFormWithStandardDateErrorTest(TestCase):
                 # expected value
                 {"year": "2000", "month": "ABC", "day": ""},
                 # expected error
-                "Either all or none of the date parts (day, month, year) must be provided.",
+                "Join date from: Either all or none of the date parts (day, month, year) must be provided.",
             ),
             (
                 # label
@@ -344,7 +393,7 @@ class BaseFormWithStandardDateErrorTest(TestCase):
                 # expected value
                 {"year": "2000", "month": "0", "day": ""},
                 # expected error
-                "Either all or none of the date parts (day, month, year) must be provided.",
+                "Join date from: Either all or none of the date parts (day, month, year) must be provided.",
             ),
             (
                 # label
@@ -354,7 +403,7 @@ class BaseFormWithStandardDateErrorTest(TestCase):
                 # expected value
                 {"year": "2000", "month": "13", "day": ""},
                 # expected error
-                "Either all or none of the date parts (day, month, year) must be provided.",
+                "Join date from: Either all or none of the date parts (day, month, year) must be provided.",
             ),
             (
                 # label
@@ -366,7 +415,7 @@ class BaseFormWithStandardDateErrorTest(TestCase):
                 # expected value
                 {"year": "2000", "month": "13", "day": "1"},
                 # expected error
-                "Month must be between 1 and 12.",
+                "Join date from: Month must be between 1 and 12.",
             ),
             (
                 # label
@@ -378,7 +427,7 @@ class BaseFormWithStandardDateErrorTest(TestCase):
                 # expected value
                 {"year": "2000", "month": "1", "day": "ABC"},
                 # expected error
-                "Day must be an integer.",
+                "Join date from: Day must be an integer.",
             ),
             (
                 # label
@@ -390,7 +439,7 @@ class BaseFormWithStandardDateErrorTest(TestCase):
                 # expected value
                 {"year": "2000", "month": "1", "day": "0"},
                 # expected error
-                "Day must be between 1 and 31.",
+                "Join date from: Day must be between 1 and 31.",
             ),
             (
                 # label
@@ -402,7 +451,7 @@ class BaseFormWithStandardDateErrorTest(TestCase):
                 # expected value
                 {"year": "2000", "month": "1", "day": "32"},
                 # expected error
-                "Day must be between 1 and 31.",
+                "Join date from: Day must be between 1 and 31.",
             ),
         )
 

@@ -37,13 +37,19 @@ class BaseField:
     5. Access field attributes
     """
 
+    # default error messages common to all fields.
+    # Subclasses should extend these defaults by adding
+    # their own error codes, not override existing codes.
+    # format: {code:text}
+    default_error_messages = {"required": "Value is required."}
+
     def __init__(
         self,
         label=None,
         required=False,
         hint="",
         active_filter_label=None,
-        error_messages=None,
+        error_messages: dict[str, str] | None = None,
     ):
         self.id = None  # set on bind
         self.label = label
@@ -54,14 +60,22 @@ class BaseField:
         self._error = {}
         self.choices = None  # applicable to certain fields ex choice
         self.active_filter_label = active_filter_label
-        self._base_field_error_messages = {"required": "Value is required."}
-        self.error_messages = self._base_field_error_messages.copy()
-        self.set_error_messages(error_messages)
+        self._error_messages = self._build_error_messages(error_messages)
 
-    def set_error_messages(self, error_messages: dict[str, str] | None):
-        """Update error messages for the field."""
-        if error_messages:
-            self.error_messages.update(error_messages)
+    def _get_default_error_messages(self):
+        """Return a copy of the default class level error messages.
+        Subclass to provide field-specific default error messages."""
+        return BaseField.default_error_messages.copy()
+
+    def _build_error_messages(self, error_messages=None):
+        """Return the final error messages by combining default and custom ones."""
+
+        messages = self._get_default_error_messages()
+
+        # user-provided messages override the default messages
+        messages.update(error_messages or {})
+
+        return messages
 
     def bind(self, name, value: list | str | QueryDict | dict) -> None:
         """Binds field name, value to the field. The value is usually from
@@ -78,6 +92,10 @@ class BaseField:
         """Override in subclasses if special bind value extraction is needed."""
         return data.getlist(name)
 
+    def get_error_text_prefix(self) -> str:
+        """Builds and returns an error text prefix for the field"""
+        return f"{self.active_filter_label or self.name}: "
+
     def is_valid(self):
         """Runs cleaning and validation. Handles ValidationError.
         Stores cleaned value. Returns True if valid, False otherwise"""
@@ -85,7 +103,7 @@ class BaseField:
         try:
             self._cleaned = self.clean(self.value)
         except ValidationError as e:
-            self.add_error(str(e))
+            self.set_error(str(e))
 
         return not self._error
 
@@ -99,12 +117,14 @@ class BaseField:
         """Basic validation. For more validation, Subclass and raise ValidationError"""
 
         if self.required and not value:
-            raise ValidationError(self.error_messages["required"])
+            raise ValidationError(self._error_messages["required"])
 
-    def add_error(self, message):
+    def set_error(self, message):
         """Stores error message in the format of FE component"""
 
-        self._error = {"text": message}
+        prefixed_message = self.get_error_text_prefix() + message
+
+        self._error = {"text": prefixed_message}
 
     @property
     def error(self) -> dict[str, str]:
@@ -143,19 +163,24 @@ class CharField(BaseField):
 
 
 class ChoiceField(BaseField):
+    default_error_messages = {
+        "invalid_choice": (
+            "Enter a valid choice. [{value}] is not one of the available choices. "
+            "Valid choices are [{valid_choices}]"
+        )
+    }
+
     def __init__(self, choices: list[tuple[str, str]], **kwargs):
         """choices: format [(field value, display value),]."""
 
         super().__init__(**kwargs)
         self.choices = choices
 
-        # set the error message but do not add yet to the field's error_messages dictionary
-        self._choice_field_error_messages = {
-            "invalid_choice": (
-                "Enter a valid choice. [{value}] is not one of the available choices. "
-                "Valid choices are [{valid_choices}]"
-            )
-        }
+    def _get_default_error_messages(self):
+        messages = super()._get_default_error_messages()
+        # update with field specific error messages
+        messages.update(ChoiceField.default_error_messages)
+        return messages
 
     def _has_match(self, value, search_in):
         return value in search_in
@@ -175,15 +200,12 @@ class ChoiceField(BaseField):
 
         valid_choices = [value for value, _ in self.choices]
         if not self._has_match(value, valid_choices):
-            if "invalid_choice" not in self.error_messages:
-                # since these values are determined at this stage, check and add error message
-                self.error_messages["invalid_choice"] = (
-                    self._choice_field_error_messages["invalid_choice"].format(
-                        value=value or "Empty param value",
-                        valid_choices=", ".join(valid_choices),
-                    )
-                )
-            raise ValidationError(self.error_messages["invalid_choice"])
+            # construct the error text for invalid choice
+            error_text = self._error_messages["invalid_choice"].format(
+                value=value or "Empty param value",
+                valid_choices=", ".join(valid_choices),
+            )
+            raise ValidationError(error_text)
 
     @property
     def items(self):
@@ -198,6 +220,13 @@ class ChoiceField(BaseField):
 
 
 class DynamicMultipleChoiceField(BaseField):
+    default_error_messages = {
+        "invalid_choice": (
+            "Enter a valid choice. Value(s) [{value}] do not belong "
+            "to the available choices. Valid choices are [{valid_choices}]"
+        )
+    }
+
     def __init__(self, choices: list[tuple[str, str]], **kwargs):
         """
         choices: data format - [(field value, display value),]
@@ -260,13 +289,10 @@ class DynamicMultipleChoiceField(BaseField):
         # have been updated to reflect options from the API.
         self.choices_updated = False
 
-        # set the error message but do not add yet to the field's error_messages dictionary
-        self._dynamic_choice_field_error_messages = {
-            "invalid_choice": (
-                "Enter a valid choice. Value(s) [{value}] do not belong "
-                "to the available choices. Valid choices are [{valid_choices}]"
-            )
-        }
+    def _get_default_error_messages(self):
+        messages = super()._get_default_error_messages()
+        messages.update(DynamicMultipleChoiceField.default_error_messages)
+        return messages
 
     def _has_match_all(self, value, search_in):
         return all(item in search_in for item in value)
@@ -276,17 +302,12 @@ class DynamicMultipleChoiceField(BaseField):
             super().validate(value)
             if self.validate_input:
                 if not self._has_match_all(value, self.valid_choices):
-                    if "invalid_choice" not in self.error_messages:
-                        # since these values are determined at this stage, check and add error message
-                        self.error_messages["invalid_choice"] = (
-                            self._dynamic_choice_field_error_messages[
-                                "invalid_choice"
-                            ].format(
-                                value=", ".join(value),
-                                valid_choices=", ".join(self.valid_choices),
-                            )
-                        )
-                    raise ValidationError(self.error_messages["invalid_choice"])
+                    # construct the error text for invalid choice
+                    error_text = self._error_messages["invalid_choice"].format(
+                        value=", ".join(value),
+                        valid_choices=", ".join(self.valid_choices),
+                    )
+                    raise ValidationError(error_text)
 
         # TODO: FILTER_CHOICES_LIMIT: discuss limit with team
         # if (
@@ -403,6 +424,17 @@ class MultiPartDateField(BaseField):
     Note: progressive data passes with all parts and progressive=True
     """
 
+    default_error_messages = {
+        "date_parts_incomplete": "Either all or none of the date parts (day, month, year) must be provided.",
+        "date_invalid": "Entered date must be a real date, for example Year 2017, Month 9, Day 23",
+        "date_parts_required": "All date parts (day, month, year) are required.",
+        "date_year_required": "Year value is required.",
+        "date_part_not_integer": "{key} must be an integer.",
+        "date_year_out_of_range": "Year must be between 1 and 9999.",
+        "date_month_out_of_range": "Month must be between 1 and 12.",
+        "date_day_out_of_range": "Day must be between 1 and 31.",
+    }
+
     def __init__(
         self,
         progressive: bool = True,
@@ -432,6 +464,11 @@ class MultiPartDateField(BaseField):
             DateKeys.DAY.value,
         ]
         super().__init__(**kwargs)
+
+    def _get_default_error_messages(self):
+        messages = super()._get_default_error_messages()
+        messages.update(MultiPartDateField.default_error_messages)
+        return messages
 
     def bind(self, name, value: QueryDict) -> None:
         """Extracts values from QueryDict and binds to a dict."""
@@ -478,9 +515,7 @@ class MultiPartDateField(BaseField):
 
         # validate complete date for non-progressive entry
         if not self.progressive and not self._is_complete_date(value):
-            raise ValidationError(
-                "Either all or none of the date parts (day, month, year) must be provided."
-            )
+            raise ValidationError(self._error_messages["date_parts_incomplete"])
 
         # validate date parts if any part entered
         year_int = self._validate_year_only(DateKeys.YEAR.value, value)
@@ -489,9 +524,7 @@ class MultiPartDateField(BaseField):
         if year_int and month_int and day_int:
             self._validate_full_date(year_int, month_int, day_int)
         if self.progressive and (not year_int and month_int and day_int):
-            raise ValidationError(
-                "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
-            )
+            raise ValidationError(self._error_messages["date_invalid"])
 
     def _validate_required(self, value):
         """Validates required field."""
@@ -502,12 +535,10 @@ class MultiPartDateField(BaseField):
         if self.required:
             if self.progressive:
                 if not year:
-                    raise ValidationError("Year value is required.")
+                    raise ValidationError(self._error_messages["date_year_required"])
             else:
                 if any(v == "" for v in value.values()):
-                    raise ValidationError(
-                        "All date parts (day, month, year) are required."
-                    )
+                    raise ValidationError(self._error_messages["date_parts_required"])
 
     def _validate_int(self, key, value) -> int:
         """Validates integer input for progressive date field."""
@@ -516,7 +547,10 @@ class MultiPartDateField(BaseField):
         try:
             int_value = int(input_value)
         except ValueError:
-            raise ValidationError(f"{key.capitalize()} must be an integer.") from None
+            error_text = self._error_messages["date_part_not_integer"].format(
+                key=key.capitalize()
+            )
+            raise ValidationError(error_text) from None
         return int_value
 
     def _validate_year_only(self, key, value) -> int | None:
@@ -527,7 +561,7 @@ class MultiPartDateField(BaseField):
         if year:
             year_int = self._validate_int(key, value)
             if not (1 <= year_int <= 9999):
-                raise ValidationError(f"{key.capitalize()} must be between 1 and 9999.")
+                raise ValidationError(self._error_messages["date_year_out_of_range"])
         return year_int
 
     def _validate_month_only(self, key, value) -> int | None:
@@ -538,7 +572,7 @@ class MultiPartDateField(BaseField):
         if month:
             month_int = self._validate_int(key, value)
             if not (1 <= month_int <= 12):
-                raise ValidationError(f"{key.capitalize()} must be between 1 and 12.")
+                raise ValidationError(self._error_messages["date_month_out_of_range"])
         return month_int
 
     def _validate_day_only(self, key, value) -> int | None:
@@ -549,7 +583,7 @@ class MultiPartDateField(BaseField):
         if day:
             day_int = self._validate_int(key, value)
             if not (1 <= day_int <= 31):
-                raise ValidationError(f"{key.capitalize()} must be between 1 and 31.")
+                raise ValidationError(self._error_messages["date_day_out_of_range"])
         return day_int
 
     def _validate_full_date(self, year: int, month: int, day: int):
@@ -558,9 +592,7 @@ class MultiPartDateField(BaseField):
         try:
             _ = date(year, month, day)
         except ValueError:
-            raise ValidationError(
-                "Entered date must be a real date, for example Year 2017, Month 9, Day 23"
-            ) from None
+            raise ValidationError(self._error_messages["date_invalid"]) from None
 
     def _is_complete_date(self, value):
         """Checks if all or none of the date parts are filled."""
