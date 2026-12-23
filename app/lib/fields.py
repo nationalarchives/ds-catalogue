@@ -40,7 +40,7 @@ class BaseField:
     # default error messages common to all fields.
     # Subclasses should extend these defaults by adding
     # their own error codes, not override existing codes.
-    # fmt: {code:text}
+    # format: {code:text}
     default_error_messages = {"required": "Value is required."}
 
     def __init__(
@@ -92,6 +92,10 @@ class BaseField:
         """Override in subclasses if special bind value extraction is needed."""
         return data.getlist(name)
 
+    def get_error_text_prefix(self) -> str:
+        """Builds and returns an error text prefix for the field"""
+        return f"{self.active_filter_label or self.name}: "
+
     def is_valid(self):
         """Runs cleaning and validation. Handles ValidationError.
         Stores cleaned value. Returns True if valid, False otherwise"""
@@ -118,7 +122,9 @@ class BaseField:
     def set_error(self, message):
         """Stores error message in the format of FE component"""
 
-        self._error = {"text": message}
+        prefixed_message = self.get_error_text_prefix() + message
+
+        self._error = {"text": prefixed_message}
 
     @property
     def error(self) -> dict[str, str]:
